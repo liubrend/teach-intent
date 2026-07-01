@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Intent Document Template</title>
+<style>
+  :root { --ink:#1a1a1a;--muted:#5a5a5a;--accent:#1a4f8a;--red:#8a1a1a;--green:#1a6e3c;--amber:#7a5200;--rule:#d0d0d0;--bg:#fafaf8;--code-bg:#f3f4f6; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:15px;line-height:1.7;color:var(--ink);background:var(--bg);max-width:820px;margin:0 auto;padding:3rem 2rem 6rem;}
+  h1{font-size:1.7rem;letter-spacing:-0.02em;margin-bottom:0.2rem;}
+  .sub{color:var(--muted);font-size:0.85rem;font-style:italic;margin-bottom:2rem;}
+  h2{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin:2.5rem 0 0.7rem;border-bottom:1px solid var(--rule);padding-bottom:0.3rem;}
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1.1rem 1.3rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:0.83rem;line-height:1.6;margin:0.5rem 0 1.5rem;}
+  .note{background:#f0f4ff;border-left:3px solid var(--accent);padding:0.7rem 1rem;margin:1rem 0;font-size:0.88rem;border-radius:0 4px 4px 0;}
+  .back{margin-top:3rem;font-size:0.82rem;color:var(--muted);}
+  .back a{color:var(--accent);}
+</style>
+</head>
+<body>
+<h1>Security Intent Document Template</h1>
+<p class="sub">One document per system or major feature · Markdown in <code>docs/security/</code> · Updated before implementation begins</p>
+
+<h2>Blank Template (Markdown)</h2>
+<pre>
+# Security Intent: [System / Feature Name]
+Version: 0.1   Status: Draft   Date: YYYY-MM-DD
+Author: [Name]   Reviewer: [Name]
+
+## Purpose
+[1-2 sentences. What system does this cover? What triggers the need for
+a security review at this point?]
+
+## Assets — What We Protect
+| Asset | Sensitivity | Owner |
+|---|---|---|
+| [e.g. Alpaca API key] | Critical | [Service/Team] |
+| [e.g. User JWT token] | High | [Service/Team] |
+| [e.g. Order history] | High | [User] |
+
+## Threat Actors
+- **External attacker** — unauthenticated actor on the public internet
+- **Authenticated user** — legitimate user attempting to access another user's data
+- **Compromised dependency** — malicious code in a third-party package
+- **Insider** — team member with direct AWS access
+
+## Trust Boundaries
+[List the lines data crosses — each is a potential attack surface]
+- Public internet → AWS API Gateway
+- API Gateway → Lambda function
+- Lambda → Alpaca API
+- Lambda → AWS Secrets Manager
+- Lambda → Database / cache
+
+## STRIDE Threat Analysis
+
+For each trust boundary, evaluate the six STRIDE threat categories.
+Only document threats rated Medium or higher.
+
+| Boundary | Threat type | Threat description | Likelihood | Impact | Risk | Mitigation |
+|---|---|---|---|---|---|---|
+| Internet → API GW | Spoofing | Attacker impersonates valid user | H | H | Critical | Cognito JWT validation on every request |
+| [boundary] | [STRIDE cat] | [description] | [H/M/L] | [H/M/L] | [level] | [control] |
+
+STRIDE categories:
+S = Spoofing (impersonation)
+T = Tampering (data modification in transit or at rest)
+R = Repudiation (denying an action occurred)
+I = Information Disclosure (data leak)
+D = Denial of Service (availability impact)
+E = Elevation of Privilege (gaining unauthorised permissions)
+
+## Controls — AWS Service Mapping
+| Control | AWS Service | Addresses |
+|---|---|---|
+| Authentication | Amazon Cognito | Spoofing |
+| Secret storage & rotation | AWS Secrets Manager | Information Disclosure |
+| API key leak in logs | CloudWatch Logs Insights filter | Information Disclosure |
+| Encryption at rest | AWS KMS | Information Disclosure |
+| Encryption in transit | ACM + TLS 1.3 mandatory | Tampering |
+| Audit trail | AWS CloudTrail + CloudWatch Logs | Repudiation |
+| Throttling & DDoS | API GW throttling + AWS WAF | Denial of Service |
+| Least-privilege execution | IAM role per Lambda | Elevation of Privilege |
+
+## Residual Risk Acceptance
+| Risk | Residual after mitigation | Accepted by | Date |
+|---|---|---|---|
+| [e.g. Alpaca API key in memory during Lambda execution] | Low — ephemeral, rotated | [Name] | YYYY-MM-DD |
+
+## Review Trigger
+[The condition that would require re-assessing this document —
+e.g., "if a new data store is added" or "if PII collection is introduced".]
+</pre>
+
+<div class="note">
+  <strong>AI Agent Tip:</strong> Place this document at <code>docs/security/security-intent-[feature].md</code>. Agents reading it will know which IAM permissions to request, which AWS services to configure, and which data must never appear in logs — without you having to specify this in every prompt.
+</div>
+
+<p class="back">
+  <a href="../lessons/0004-security-intent-document.html">← Lesson 4: Security Intent Document</a> &nbsp;·&nbsp;
+  <a href="glossary.html">Glossary</a>
+</p>
+</body>
+</html>

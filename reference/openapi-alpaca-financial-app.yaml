@@ -1,0 +1,473 @@
+openapi: 3.1.0
+info:
+  title: Alpaca Financial Dashboard API
+  version: 0.1.0
+  description: |
+    Backend API for the Alpaca portfolio dashboard.
+    Wraps Alpaca brokerage data and exposes it to the React frontend.
+    All endpoints require a valid JWT issued by AWS Cognito (see ADR-003).
+  contact:
+    name: Liu
+  license:
+    name: Private
+
+servers:
+  - url: https://api.finapp.example.com/v1
+    description: Production (AWS API Gateway)
+  - url: https://api.staging.finapp.example.com/v1
+    description: Staging
+  - url: http://localhost:3000/v1
+    description: Local development
+
+security:
+  - BearerAuth: []
+
+# ─── PATHS ────────────────────────────────────────────────────────────────────
+
+paths:
+
+  /portfolio:
+    get:
+      operationId: getPortfolioSummary
+      summary: Get account portfolio summary
+      description: |
+        Returns the current account equity, cash, buying power, and total
+        portfolio value. Values are sourced from the Alpaca account endpoint
+        and are accurate as of the last price tick received via WebSocket (ADR-002).
+      tags: [Portfolio]
+      responses:
+        '200':
+          description: Portfolio summary retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioSummary'
+              example:
+                account_id: "PA3MXWT9ABCD"
+                portfolio_value: "125430.50"
+                equity: "125430.50"
+                cash: "10250.00"
+                buying_power: "20500.00"
+                unrealized_pl: "3420.75"
+                unrealized_plpc: "0.0281"
+                last_updated: "2026-07-01T14:32:10Z"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '502':
+          $ref: '#/components/responses/AlpacaUpstreamError'
+
+  /positions:
+    get:
+      operationId: listPositions
+      summary: List all open positions
+      description: |
+        Returns all currently open equity positions for the account,
+        including real-time market value and unrealised P&L per position.
+        Options positions are excluded (out of scope per Intent Document v0.1).
+      tags: [Portfolio]
+      parameters:
+        - name: sort
+          in: query
+          description: Sort positions by field
+          schema:
+            type: string
+            enum: [symbol, market_value, unrealized_pl, unrealized_plpc]
+            default: market_value
+        - name: order
+          in: query
+          description: Sort direction
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: Positions retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Position'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '502':
+          $ref: '#/components/responses/AlpacaUpstreamError'
+
+  /orders:
+    get:
+      operationId: listOrders
+      summary: List orders
+      description: Returns orders filtered by status, with cursor-based pagination.
+      tags: [Orders]
+      parameters:
+        - name: status
+          in: query
+          description: Filter by order status
+          schema:
+            type: string
+            enum: [open, closed, all]
+            default: open
+        - name: limit
+          in: query
+          description: Maximum number of orders to return (1–500)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 50
+        - name: after
+          in: query
+          description: Cursor — return orders after this order ID (for pagination)
+          schema:
+            type: string
+        - name: until
+          in: query
+          description: Return orders submitted before this ISO 8601 datetime
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Orders retrieved successfully
+          headers:
+            X-Next-Cursor:
+              description: Cursor value for the next page; absent if this is the last page
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      operationId: createOrder
+      summary: Place a new order
+      description: |
+        Submits a new equity order to Alpaca. Supports market and limit orders.
+        Idempotent: supply `Idempotency-Key` header to safely retry on network failure
+        without duplicate order submission (Stripe pattern, RFC 9110).
+      tags: [Orders]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: Client-generated UUID for safe retry. Same key = same order, not a new one.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOrderRequest'
+            example:
+              symbol: "AAPL"
+              qty: 10
+              side: "buy"
+              type: "limit"
+              time_in_force: "day"
+              limit_price: "185.00"
+      responses:
+        '201':
+          description: Order submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Conflict — duplicate Idempotency-Key with different payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '422':
+          description: Unprocessable — order rejected by Alpaca (e.g. insufficient buying power)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /orders/{order_id}:
+    get:
+      operationId: getOrder
+      summary: Get a single order by ID
+      tags: [Orders]
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Order retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: cancelOrder
+      summary: Cancel an open order
+      tags: [Orders]
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Order cancelled successfully (no body)
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Order cannot be cancelled (already filled or cancelled)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+# ─── COMPONENTS ───────────────────────────────────────────────────────────────
+
+components:
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT issued by AWS Cognito user pool (per ADR-003).
+        Obtain via POST /auth/token. Token lifetime: 1 hour.
+
+  schemas:
+
+    PortfolioSummary:
+      type: object
+      required: [account_id, portfolio_value, equity, cash, buying_power, last_updated]
+      properties:
+        account_id:
+          type: string
+          description: Alpaca account ID
+        portfolio_value:
+          type: string
+          format: decimal
+          description: Total portfolio value (equity + cash) in USD
+        equity:
+          type: string
+          format: decimal
+          description: Long position market value
+        cash:
+          type: string
+          format: decimal
+        buying_power:
+          type: string
+          format: decimal
+          description: Available buying power (2× equity for margin accounts)
+        unrealized_pl:
+          type: string
+          format: decimal
+          description: Aggregate unrealised P&L across all open positions
+        unrealized_plpc:
+          type: string
+          format: decimal
+          description: Unrealised P&L as a fraction (0.0281 = 2.81%)
+        last_updated:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC timestamp of the last price tick incorporated
+
+    Position:
+      type: object
+      required: [symbol, qty, side, market_value, cost_basis, unrealized_pl, unrealized_plpc, current_price]
+      properties:
+        symbol:
+          type: string
+          example: AAPL
+        qty:
+          type: string
+          format: decimal
+          description: Number of shares held (string to preserve precision)
+        side:
+          type: string
+          enum: [long, short]
+        market_value:
+          type: string
+          format: decimal
+          description: Current market value of position in USD
+        cost_basis:
+          type: string
+          format: decimal
+          description: Average cost per share × qty
+        unrealized_pl:
+          type: string
+          format: decimal
+          description: market_value − cost_basis
+        unrealized_plpc:
+          type: string
+          format: decimal
+          description: Unrealised P&L as fraction
+        current_price:
+          type: string
+          format: decimal
+          description: Last trade price
+
+    Order:
+      type: object
+      required: [id, symbol, qty, side, type, status, time_in_force, submitted_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_order_id:
+          type: string
+          description: Client-provided idempotency key (if supplied)
+        symbol:
+          type: string
+        qty:
+          type: string
+          format: decimal
+        filled_qty:
+          type: string
+          format: decimal
+        side:
+          type: string
+          enum: [buy, sell]
+        type:
+          type: string
+          enum: [market, limit, stop, stop_limit, trailing_stop]
+        status:
+          type: string
+          enum: [new, partially_filled, filled, done_for_day, canceled, expired, replaced, pending_cancel, pending_replace, accepted, pending_new, accepted_for_bidding, stopped, rejected, suspended, calculated]
+        time_in_force:
+          type: string
+          enum: [day, gtc, opg, cls, ioc, fok]
+        limit_price:
+          type: string
+          format: decimal
+          nullable: true
+        stop_price:
+          type: string
+          format: decimal
+          nullable: true
+        filled_avg_price:
+          type: string
+          format: decimal
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+        filled_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    NewOrderRequest:
+      type: object
+      required: [symbol, qty, side, type, time_in_force]
+      properties:
+        symbol:
+          type: string
+          description: Ticker symbol (e.g. AAPL, TSLA)
+        qty:
+          type: number
+          minimum: 0.001
+          description: Number of shares. Fractional shares supported.
+        side:
+          type: string
+          enum: [buy, sell]
+        type:
+          type: string
+          enum: [market, limit, stop, stop_limit]
+        time_in_force:
+          type: string
+          enum: [day, gtc, opg, cls, ioc, fok]
+        limit_price:
+          type: string
+          format: decimal
+          description: Required when type is limit or stop_limit
+        stop_price:
+          type: string
+          format: decimal
+          description: Required when type is stop or stop_limit
+
+    ProblemDetail:
+      description: RFC 9457 Problem Details for HTTP APIs
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI identifying the problem type
+          example: "https://finapp.example.com/problems/insufficient-buying-power"
+        title:
+          type: string
+          description: Short, human-readable summary (does not change between occurrences)
+          example: "Insufficient buying power"
+        status:
+          type: integer
+          description: HTTP status code
+          example: 422
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence
+          example: "Order requires $18,500 buying power; account has $10,250 available."
+        instance:
+          type: string
+          format: uri
+          description: URI identifying this specific occurrence (e.g. for support lookup)
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: "https://finapp.example.com/problems/unauthorized"
+            title: "Unauthorized"
+            status: 401
+
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+    AlpacaUpstreamError:
+      description: Alpaca API returned an error or is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: "https://finapp.example.com/problems/upstream-error"
+            title: "Upstream service error"
+            status: 502
+            detail: "Alpaca API returned 503. Retry after market open."

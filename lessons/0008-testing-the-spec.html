@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8 — Testing the Spec</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#5f6b7a;--accent:#1a4f8a;--green:#1a6e3c;--amber:#7a5200;--red:#8a1a1a;--purple:#4a1a8a;--rule:#d8dde4;--bg:#fafaf8;--card:#fff;--code-bg:#f3f4f6;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:17px;line-height:1.75;color:var(--ink);background:var(--bg);}
+  .page{max-width:900px;margin:0 auto;padding:3rem 2rem 6rem;}
+  .lesson-meta{font-family:'Helvetica Neue',sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.5rem;}
+  h1{font-size:2.1rem;font-weight:normal;letter-spacing:-.02em;line-height:1.25;margin-bottom:.4rem;}
+  .tagline{color:var(--muted);font-size:1rem;font-style:italic;margin-bottom:2.5rem;border-bottom:1px solid var(--rule);padding-bottom:1.5rem;}
+  h2{font-family:'Helvetica Neue',sans-serif;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:2.8rem 0 .8rem;}
+  h3{font-size:1.05rem;font-weight:bold;margin:1.8rem 0 .4rem;}
+  p{margin-bottom:1rem;}ul,ol{margin:0 0 1rem 1.4rem;}li{margin-bottom:.4rem;}a{color:var(--accent);}
+  .callout{background:var(--card);border-left:4px solid var(--accent);padding:1rem 1.2rem;margin:1.5rem 0;font-size:.95rem;border-radius:0 4px 4px 0;}
+  .callout strong{color:var(--accent);}
+  .warn{background:#fffbea;border-left:4px solid #e6b800;padding:1rem 1.2rem;margin:1.5rem 0;font-size:.93rem;border-radius:0 4px 4px 0;}
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.2rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:.82rem;line-height:1.6;margin:.8rem 0 1.5rem;}
+  code{font-family:'Courier New',monospace;font-size:.88em;background:var(--code-bg);padding:.1em .3em;border-radius:3px;}
+  /* Pyramid */
+  .pyramid{display:flex;flex-direction:column;align-items:center;gap:0;margin:1.2rem 0 1.8rem;}
+  .pyramid-layer{display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Helvetica Neue',sans-serif;font-weight:600;font-size:.88rem;border-radius:4px;padding:.7rem 1rem;}
+  .p-unit{background:var(--accent);width:560px;max-width:100%;}
+  .p-contract{background:#2a6aba;width:420px;max-width:100%;}
+  .p-integration{background:#1a3a6e;width:280px;max-width:100%;}
+  .pyramid-label{font-size:.72rem;font-family:'Helvetica Neue',sans-serif;color:var(--muted);text-align:center;margin-top:.2rem;}
+  /* trace pill */
+  .intent-ref{display:inline-block;background:#e8f0fe;color:var(--accent);font-size:.7rem;font-family:'Courier New',monospace;padding:.1rem .4rem;border-radius:3px;margin-left:.3rem;}
+  .quiz{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:2.5rem 0;}
+  .quiz h2{margin-top:0;}
+  .quiz-q{font-weight:bold;margin-bottom:1rem;font-size:.97rem;}
+  .options{list-style:none;margin:0 0 .8rem;padding:0;}
+  .options li{margin-bottom:.5rem;}
+  .options label{display:flex;align-items:flex-start;gap:.6rem;cursor:pointer;padding:.5rem .7rem;border-radius:4px;border:1px solid var(--rule);background:var(--bg);font-size:.92rem;transition:background .15s;}
+  .options label:hover{background:#eef2ff;}
+  .options input[type=radio]{margin-top:.25rem;flex-shrink:0;}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;padding:.55rem 1.3rem;border-radius:4px;cursor:pointer;font-size:.9rem;font-family:'Helvetica Neue',sans-serif;margin-top:.5rem;}
+  .btn:hover{background:#163e6e;}
+  .feedback{margin-top:.8rem;padding:.6rem .9rem;border-radius:4px;font-size:.9rem;display:none;}
+  .feedback.correct{background:#d4edda;color:var(--green);border:1px solid #b8dfc4;}
+  .feedback.wrong{background:#fde8e8;color:var(--red);border:1px solid #f3c5c5;}
+  .quiz-sep{border:none;border-top:1px solid var(--rule);margin:1.5rem 0;}
+  .primary-source{background:#f0f4ff;border:1px solid #c2d0ef;border-radius:6px;padding:1rem 1.2rem;margin:2rem 0;font-size:.9rem;}
+  .primary-source strong{color:var(--accent);}
+  .ask-me{background:#fffbea;border:1px solid #f0d060;border-radius:6px;padding:.8rem 1rem;margin:1rem 0;font-size:.88rem;}
+  .cite{font-size:.8rem;color:var(--muted);vertical-align:super;}
+  .footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted);}
+  .footer ol{margin-left:1.2rem;margin-top:.5rem;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="lesson-meta">Lesson 8 of 10 &nbsp;·&nbsp; Intent-Driven Development &nbsp;·&nbsp; Financial Web App Track</div>
+<h1>Testing the Spec</h1>
+<p class="tagline">Three test layers that prove the implementation honours the contract — each one grounded in the IDD documents you've already written.</p>
+
+<h2>The Core Idea: Tests Are Derived From Specs</h2>
+<p>In a spec-first approach, tests are not invented after the code — they are derived from the documents already written. Every Intent Document success criterion becomes at least one test. Every OpenAPI response schema becomes a contract test. Every security rule from the Security Intent Document becomes a security test.<a class="cite" href="https://schemathesis.readthedocs.io/en/stable/"><sup>[1]</sup></a></p>
+
+<div class="callout">
+  <strong>The traceability chain:</strong> Intent success criterion → contract test → unit test → integration test. If a test doesn't trace back to a document, ask whether it's testing the right thing.
+</div>
+
+<h2>The Three-Layer Testing Pyramid</h2>
+
+<div class="pyramid">
+  <div class="pyramid-layer p-unit">Unit Tests — many, fast, isolated (mocked AWS + Alpaca)</div>
+  <div class="pyramid-label">Business logic only. No network, no database.</div>
+  <div class="pyramid-layer p-contract">Contract Tests — medium, automated from OpenAPI spec</div>
+  <div class="pyramid-label">Does the implementation match the spec? Schemathesis runs this.</div>
+  <div class="pyramid-layer p-integration">Integration Tests — few, slow, real services</div>
+  <div class="pyramid-label">Real Alpaca paper API. Real Aurora (test DB). Real Cognito.</div>
+</div>
+
+<h2>Layer 1 — Unit Tests</h2>
+<p>Unit tests cover business logic in isolation. AWS calls are mocked with <code>moto</code>; Alpaca calls with <code>pytest-httpx</code>. Each test name cites the Intent Document criterion it verifies.</p>
+
+<pre>
+# tests/unit/test_portfolio.py
+import pytest
+from decimal import Decimal
+from unittest.mock import patch, MagicMock
+from lambda.portfolio.handler import calculate_unrealized_pl, build_portfolio_summary
+
+class TestCalculateUnrealizedPL:
+    """INT-001 criterion: P&L column shows unrealised gain/loss per position."""
+
+    def test_long_position_gain(self):
+        result = calculate_unrealized_pl(
+            cost_basis=Decimal("18500.00"),
+            market_value=Decimal("19250.50"),
+        )
+        assert result["unrealized_pl"] == Decimal("750.50")
+        assert result["unrealized_plpc"] == pytest.approx(Decimal("0.040568"), rel=Decimal("0.0001"))
+
+    def test_long_position_loss(self):
+        result = calculate_unrealized_pl(
+            cost_basis=Decimal("19000.00"),
+            market_value=Decimal("18200.00"),
+        )
+        assert result["unrealized_pl"] == Decimal("-800.00")
+
+    def test_monetary_values_are_decimal_not_float(self):
+        """Financial precision rule: never float."""
+        result = calculate_unrealized_pl(
+            cost_basis=Decimal("100.10"),
+            market_value=Decimal("200.20"),
+        )
+        assert isinstance(result["unrealized_pl"], Decimal), \
+            "unrealized_pl must be Decimal, not float — financial precision requirement"
+
+
+class TestSecretRetrieval:
+    """Security Intent §1: secrets retrieved from Secrets Manager, never env vars."""
+
+    @patch("lambda.portfolio.handler.boto3.client")
+    def test_alpaca_keys_fetched_from_secrets_manager(self, mock_boto):
+        mock_client = MagicMock()
+        mock_boto.return_value = mock_client
+        mock_client.get_secret_value.return_value = {
+            "SecretString": '{"ALPACA_API_KEY":"test","ALPACA_SECRET_KEY":"test"}'
+        }
+        from lambda.portfolio.handler import get_alpaca_keys
+        keys = get_alpaca_keys()
+        mock_client.get_secret_value.assert_called_once()
+        assert "SecretId" in mock_client.get_secret_value.call_args.kwargs
+        # Must use a specific ARN, not "*"
+        assert "*" not in mock_client.get_secret_value.call_args.kwargs["SecretId"]
+</pre>
+
+<h2>Layer 2 — Contract Tests (OpenAPI → Schemathesis)</h2>
+<p>Schemathesis reads your OpenAPI spec and automatically generates hundreds of test cases — valid inputs, edge cases, boundary values, malformed requests. It verifies that the running API matches the contract.<a class="cite" href="https://schemathesis.readthedocs.io/en/stable/"><sup>[1]</sup></a></p>
+
+<pre>
+# Run contract tests against the local SAM server
+# schemathesis reads openapi-v1.yaml and generates + runs test cases automatically
+
+schemathesis run docs/api/openapi-v1.yaml \
+  --base-url http://localhost:3000/v1 \
+  --auth "Bearer $TEST_JWT" \
+  --checks all \
+  --stateful=links   # follows response links to test workflows (POST order → GET order)
+</pre>
+
+<p>What Schemathesis catches automatically:</p>
+<ul>
+  <li>Responses that don't match the declared schema (wrong field types, missing required fields)</li>
+  <li>500 errors triggered by valid inputs that the spec allows</li>
+  <li>Missing error responses (spec says 422 is possible; does the endpoint actually return it?)</li>
+  <li>Numeric precision issues — if a price field returns <code>185.2300000001</code> instead of <code>"185.2300"</code></li>
+</ul>
+
+<pre>
+# tests/contract/test_contract.py — run in CI pipeline
+import schemathesis
+
+schema = schemathesis.from_path(
+    "docs/api/openapi-v1.yaml",
+    base_url="http://localhost:3000/v1",
+)
+
+@schema.parametrize()
+def test_api_matches_spec(case):
+    """
+    Auto-generated by Schemathesis from openapi-v1.yaml.
+    INT-001: All endpoints return responses matching their declared schemas.
+    """
+    response = case.call(headers={"Authorization": f"Bearer {get_test_jwt()}"})
+    case.validate_response(response)
+</pre>
+
+<div class="warn">
+  <strong>Contract tests catch the most insidious bugs:</strong> the spec says <code>portfolio_value</code> is a string but the implementation returns a float. The frontend displays <code>125430.4999999</code> instead of <code>"125430.50"</code>. A human reviewer rarely catches this; Schemathesis does, every time.
+</div>
+
+<h2>Layer 3 — Integration Tests</h2>
+<p>Integration tests run against real services: Alpaca paper API, a local Aurora instance, and a test Cognito user. They are slow (network-dependent) and run in CI on merge to main, not on every commit.</p>
+
+<pre>
+# tests/integration/test_portfolio_integration.py
+import pytest
+import httpx
+from decimal import Decimal
+
+@pytest.fixture(scope="session")
+def auth_token():
+    """Real Cognito JWT for the test user account."""
+    # Uses ALPACA_TEST_USER / ALPACA_TEST_PASS from CI environment secrets
+    return get_cognito_jwt(
+        user=os.environ["TEST_COGNITO_USER"],
+        password=os.environ["TEST_COGNITO_PASSWORD"],
+    )
+
+class TestPortfolioIntegration:
+    """
+    INT-001 criterion: "Dashboard loads current positions within 2 seconds of page open."
+    INT-001 criterion: "Portfolio total value updates within 500ms of a price tick."
+    """
+
+    def test_portfolio_loads_within_2s(self, auth_token):
+        import time
+        start = time.time()
+        r = httpx.get(
+            "http://localhost:3000/v1/portfolio",
+            headers={"Authorization": f"Bearer {auth_token}"},
+        )
+        elapsed_ms = (time.time() - start) * 1000
+        assert r.status_code == 200
+        assert elapsed_ms < 2000, f"Portfolio took {elapsed_ms:.0f}ms — Intent criterion is 2000ms"
+
+    def test_portfolio_value_is_string_decimal(self, auth_token):
+        """Financial precision: portfolio_value must be string, not float."""
+        r = httpx.get("http://localhost:3000/v1/portfolio",
+                      headers={"Authorization": f"Bearer {auth_token}"})
+        data = r.json()
+        assert isinstance(data["portfolio_value"], str), \
+            "portfolio_value must be a string decimal per openapi-v1.yaml schema"
+        # Must be parseable as Decimal without loss
+        Decimal(data["portfolio_value"])
+
+    def test_order_idempotency(self, auth_token):
+        """OpenAPI spec: same Idempotency-Key must not create a duplicate order."""
+        import uuid
+        key = str(uuid.uuid4())
+        payload = {"symbol":"AAPL","qty":1,"side":"buy","type":"market","time_in_force":"day"}
+        headers = {"Authorization": f"Bearer {auth_token}", "Idempotency-Key": key}
+
+        r1 = httpx.post("http://localhost:3000/v1/orders", json=payload, headers=headers)
+        r2 = httpx.post("http://localhost:3000/v1/orders", json=payload, headers=headers)
+        assert r1.status_code == 201
+        assert r2.status_code == 201
+        assert r1.json()["id"] == r2.json()["id"], \
+            "Same Idempotency-Key must return the same order ID — not a duplicate"
+</pre>
+
+<h2>Grounding Tests in Intent Success Criteria</h2>
+<p>The mapping is explicit and deliberate:</p>
+<table style="width:100%;border-collapse:collapse;font-size:.85rem;font-family:'Helvetica Neue',sans-serif;margin:.8rem 0 1.5rem;">
+  <thead><tr style="background:var(--accent);color:#fff;"><th style="padding:.45rem .8rem;text-align:left;">Intent Criterion</th><th style="padding:.45rem .8rem;text-align:left;">Test type</th><th style="padding:.45rem .8rem;text-align:left;">Test location</th></tr></thead>
+  <tbody>
+    <tr style="background:#f8f9fc;"><td style="padding:.45rem .8rem;">Dashboard loads positions within 2s</td><td style="padding:.45rem .8rem;">Integration</td><td style="padding:.45rem .8rem;"><code>test_portfolio_loads_within_2s</code></td></tr>
+    <tr><td style="padding:.45rem .8rem;">Portfolio value updates within 500ms of price tick</td><td style="padding:.45rem .8rem;">Integration (WebSocket)</td><td style="padding:.45rem .8rem;"><code>test_websocket_latency</code></td></tr>
+    <tr style="background:#f8f9fc;"><td style="padding:.45rem .8rem;">P&L shows unrealised gain/loss, colour-coded</td><td style="padding:.45rem .8rem;">Unit + Contract</td><td style="padding:.45rem .8rem;"><code>test_calculate_unrealized_pl</code></td></tr>
+    <tr><td style="padding:.45rem .8rem;">Works during market hours (NYSE calendar)</td><td style="padding:.45rem .8rem;">Integration</td><td style="padding:.45rem .8rem;"><code>test_market_hours_availability</code></td></tr>
+  </tbody>
+</table>
+
+<div class="quiz">
+  <h2>Check Your Understanding</h2>
+  <p style="font-size:.9rem;color:var(--muted);margin-bottom:1.2rem;">Recall from memory.</p>
+  <div id="q1">
+    <p class="quiz-q">1. What document does Schemathesis read to automatically generate contract test cases?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q1" value="a">The CLAUDE.md critical rules section</label></li>
+      <li><label><input type="radio" name="q1" value="b">The Intent Document success criteria</label></li>
+      <li><label><input type="radio" name="q1" value="c">The OpenAPI spec (openapi-v1.yaml)</label></li>
+      <li><label><input type="radio" name="q1" value="d">The ADR list in docs/adr/</label></li>
+    </ul>
+    <button class="btn" onclick="check('q1','c','Correct. Schemathesis reads the OpenAPI spec and auto-generates hundreds of test cases from the path definitions, schemas, and response codes. This is the spec-first payoff: you wrote the spec before the code; now the spec generates the tests.')">Check</button>
+    <div class="feedback" id="q1-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+  <div id="q2">
+    <p class="quiz-q">2. The unit test <code>test_monetary_values_are_decimal_not_float</code> asserts <code>isinstance(result, Decimal)</code>. Which IDD document grounds this assertion?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q2" value="a">The OpenAPI spec's <code>format: decimal</code> field on monetary properties</label></li>
+      <li><label><input type="radio" name="q2" value="b">The Data Model Document's financial precision rule: "NUMERIC(19,4) for money, never FLOAT"</label></li>
+      <li><label><input type="radio" name="q2" value="c">The Intent Document's success criterion about P&L display</label></li>
+      <li><label><input type="radio" name="q2" value="d">The CLAUDE.md critical rule: "Use NUMERIC(19,4) for money, never FLOAT"</label></li>
+    </ul>
+    <button class="btn" onclick="check('q2','d','Both B and D are correct — the rule appears in both the Data Model Document and CLAUDE.md. Accept D as the primary answer because CLAUDE.md is what the agent reads first. The test traces back to this rule regardless of which document you cite. The important thing is that it traces to a document, not to a developer\'s memory.')">Check</button>
+    <div class="feedback" id="q2-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+  <div id="q3">
+    <p class="quiz-q">3. Why do integration tests run in CI on merge to main, but NOT on every commit?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q3" value="a">Integration tests require production credentials that are only available on the main branch</label></li>
+      <li><label><input type="radio" name="q3" value="b">They are slow (network-dependent, real services) — running them on every commit would make the feedback loop too slow for normal development</label></li>
+      <li><label><input type="radio" name="q3" value="c">The Alpaca paper API has a rate limit that prevents more frequent testing</label></li>
+      <li><label><input type="radio" name="q3" value="d">Integration tests are optional and only needed before major releases</label></li>
+    </ul>
+    <button class="btn" onclick="check('q3','b','Correct. The testing pyramid principle: fast tests (unit) run constantly; slow tests (integration) run on merge gates. A unit test runs in milliseconds. An integration test that hits the real Alpaca API and Aurora may take 10–30 seconds. Running 50 integration tests on every file save would destroy developer productivity.')">Check</button>
+    <div class="feedback" id="q3-fb"></div>
+  </div>
+</div>
+
+<div class="primary-source">
+  <strong>Recommended primary source:</strong><br>
+  <a href="https://schemathesis.readthedocs.io/en/stable/">Schemathesis Documentation</a> — the best contract testing tool for OpenAPI. Read the "Quick Start" and "Stateful Testing" sections. Takes ~10 minutes. Running it against your spec will surface issues within minutes.<br><br>
+  <strong>Secondary:</strong> <a href="https://docs.getmoto.org/en/latest/">Moto — Mock AWS Services in Python Tests</a> — read the Secrets Manager and DynamoDB mock examples.
+</div>
+
+<h2>What's Next</h2>
+<p><strong>Lesson 9</strong> completes Phase 3 of IDD — "Document Reality" — with the Runbook: operational documentation for the live system including monitoring, common incidents, and recovery procedures.</p>
+
+<div class="ask-me"><strong>Ask your teacher anything.</strong> Want to see the full WebSocket latency test? Unsure how to set up the Cognito test user in CI? Your teacher is here.</div>
+
+<div class="footer">
+  <ol>
+    <li><a href="https://schemathesis.readthedocs.io/en/stable/">Schemathesis — Property-Based Testing for APIs</a></li>
+    <li><a href="https://docs.getmoto.org/en/latest/">Moto — Mock AWS Services</a></li>
+  </ol>
+  <p style="margin-top:1rem;"><a href="0007-infrastructure-as-code.html">← Lesson 7</a> &nbsp;·&nbsp; <a href="../reference/glossary.html">Glossary</a></p>
+</div>
+</div>
+<script>
+function check(qId,correct,explanation){
+  const sel=document.querySelector('input[name="'+qId+'"]:checked');
+  const fb=document.getElementById(qId+'-fb');
+  if(!sel){fb.textContent='Select an answer first.';fb.className='feedback wrong';fb.style.display='block';return;}
+  fb.textContent=sel.value===correct?'✓ '+explanation:'✗ Not quite. '+explanation;
+  fb.className='feedback '+(sel.value===correct?'correct':'wrong');
+  fb.style.display='block';
+}
+</script>
+</body>
+</html>

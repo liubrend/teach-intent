@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9 — Runbook: Document Reality</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#5f6b7a;--accent:#1a4f8a;--green:#1a6e3c;--amber:#7a5200;--red:#8a1a1a;--rule:#d8dde4;--bg:#fafaf8;--card:#fff;--code-bg:#f3f4f6;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:17px;line-height:1.75;color:var(--ink);background:var(--bg);}
+  .page{max-width:900px;margin:0 auto;padding:3rem 2rem 6rem;}
+  .lesson-meta{font-family:'Helvetica Neue',sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.5rem;}
+  h1{font-size:2.1rem;font-weight:normal;letter-spacing:-.02em;line-height:1.25;margin-bottom:.4rem;}
+  .tagline{color:var(--muted);font-size:1rem;font-style:italic;margin-bottom:2.5rem;border-bottom:1px solid var(--rule);padding-bottom:1.5rem;}
+  h2{font-family:'Helvetica Neue',sans-serif;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:2.8rem 0 .8rem;}
+  h3{font-size:1.05rem;font-weight:bold;margin:1.8rem 0 .4rem;}
+  p{margin-bottom:1rem;}ul,ol{margin:0 0 1rem 1.4rem;}li{margin-bottom:.4rem;}a{color:var(--accent);}
+  .callout{background:var(--card);border-left:4px solid var(--accent);padding:1rem 1.2rem;margin:1.5rem 0;font-size:.95rem;border-radius:0 4px 4px 0;}
+  .callout strong{color:var(--accent);}
+  .warn{background:#fffbea;border-left:4px solid #e6b800;padding:1rem 1.2rem;margin:1.5rem 0;font-size:.93rem;border-radius:0 4px 4px 0;}
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.2rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:.82rem;line-height:1.6;margin:.8rem 0 1.5rem;}
+  code{font-family:'Courier New',monospace;font-size:.88em;background:var(--code-bg);padding:.1em .3em;border-radius:3px;}
+  .incident{background:#fff8f0;border:1px solid #e6b860;border-radius:6px;padding:1rem 1.2rem;margin:1.2rem 0;}
+  .incident .i-title{font-family:'Helvetica Neue',sans-serif;font-weight:700;font-size:.9rem;color:#7a3d00;margin-bottom:.4rem;}
+  .incident table{width:100%;border-collapse:collapse;font-size:.84rem;font-family:'Helvetica Neue',sans-serif;margin-top:.5rem;}
+  .incident td{padding:.3rem .6rem;border-bottom:1px solid #f0d080;vertical-align:top;}
+  .incident td:first-child{font-weight:600;width:30%;white-space:nowrap;}
+  .phase-badge{display:inline-block;font-family:'Helvetica Neue',sans-serif;font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:12px;margin-right:.3rem;}
+  .phase-1{background:#e8f5e9;color:#1a6e3c;}
+  .phase-2{background:#e3ecff;color:#1a4f8a;}
+  .phase-3{background:#fff3e0;color:#7a5200;}
+  .idd-phase{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:1rem 1.2rem;margin:1.5rem 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;font-size:.88rem;}
+  .phase-col h4{font-family:'Helvetica Neue',sans-serif;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;}
+  .phase-col.p1 h4{color:var(--green);}
+  .phase-col.p2 h4{color:var(--accent);}
+  .phase-col.p3 h4{color:var(--amber);}
+  .quiz{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:2.5rem 0;}
+  .quiz h2{margin-top:0;}
+  .quiz-q{font-weight:bold;margin-bottom:1rem;font-size:.97rem;}
+  .options{list-style:none;margin:0 0 .8rem;padding:0;}
+  .options li{margin-bottom:.5rem;}
+  .options label{display:flex;align-items:flex-start;gap:.6rem;cursor:pointer;padding:.5rem .7rem;border-radius:4px;border:1px solid var(--rule);background:var(--bg);font-size:.92rem;transition:background .15s;}
+  .options label:hover{background:#eef2ff;}
+  .options input[type=radio]{margin-top:.25rem;flex-shrink:0;}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;padding:.55rem 1.3rem;border-radius:4px;cursor:pointer;font-size:.9rem;font-family:'Helvetica Neue',sans-serif;margin-top:.5rem;}
+  .btn:hover{background:#163e6e;}
+  .feedback{margin-top:.8rem;padding:.6rem .9rem;border-radius:4px;font-size:.9rem;display:none;}
+  .feedback.correct{background:#d4edda;color:var(--green);border:1px solid #b8dfc4;}
+  .feedback.wrong{background:#fde8e8;color:var(--red);border:1px solid #f3c5c5;}
+  .quiz-sep{border:none;border-top:1px solid var(--rule);margin:1.5rem 0;}
+  .primary-source{background:#f0f4ff;border:1px solid #c2d0ef;border-radius:6px;padding:1rem 1.2rem;margin:2rem 0;font-size:.9rem;}
+  .primary-source strong{color:var(--accent);}
+  .ask-me{background:#fffbea;border:1px solid #f0d060;border-radius:6px;padding:.8rem 1rem;margin:1rem 0;font-size:.88rem;}
+  .cite{font-size:.8rem;color:var(--muted);vertical-align:super;}
+  .footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted);}
+  .footer ol{margin-left:1.2rem;margin-top:.5rem;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="lesson-meta">Lesson 9 of 10 &nbsp;·&nbsp; Intent-Driven Development &nbsp;·&nbsp; Financial Web App Track</div>
+<h1>Runbook: Document Reality</h1>
+<p class="tagline">Phase 3 of IDD — the system is live. Now document how it actually behaves, what breaks, and how to recover.</p>
+
+<h2>IDD Phase 3 in Context</h2>
+<div class="idd-phase">
+  <div class="phase-col p1">
+    <h4>Phase 1: Align on Intent</h4>
+    <ul style="font-size:.83rem;margin-left:1rem;"><li>Intent Document</li><li>ADRs</li><li>OpenAPI spec</li><li>Security Intent</li><li>Data Model</li></ul>
+  </div>
+  <div class="phase-col p2">
+    <h4>Phase 2: Build to Learn</h4>
+    <ul style="font-size:.83rem;margin-left:1rem;"><li>CDK stacks</li><li>Lambda handlers</li><li>Contract tests</li><li>Unit tests</li></ul>
+  </div>
+  <div class="phase-col p3">
+    <h4>Phase 3: Document Reality ← You are here</h4>
+    <ul style="font-size:.83rem;margin-left:1rem;"><li>Runbook</li><li>CloudWatch dashboards</li><li>Incident playbooks</li><li>Update docs to match reality</li></ul>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Phase 3 is not a one-time event.</strong> Every time production surprises you — a new failure mode, a capacity limit you didn't anticipate, a security event — you update the runbook. Documents that predate production are specs; documents that reflect production are runbooks. Both matter.
+</div>
+
+<h2>What a Runbook Contains</h2>
+<p>A runbook for a financial application must answer five questions for an on-call engineer who has never seen this codebase:</p>
+<ol>
+  <li><strong>Where do I look?</strong> — dashboard links, log group names, alarm names</li>
+  <li><strong>What is normal?</strong> — baseline metrics, expected ranges during market hours vs. off-hours</li>
+  <li><strong>What are the known failure modes?</strong> — the incidents that have happened or are expected to happen</li>
+  <li><strong>How do I recover?</strong> — step-by-step per incident type</li>
+  <li><strong>What must I never do?</strong> — irreversible actions, compliance constraints</li>
+</ol>
+
+<h2>CloudWatch Dashboards and Alarms</h2>
+<p>The CDK stack should provision the dashboards alongside the resources — not as an afterthought. Here is the alarm set for the financial app:<a class="cite" href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html"><sup>[1]</sup></a></p>
+
+<pre>
+# infra/cdk/fin_app/monitoring_stack.py (additions to FinAppStack)
+from aws_cdk import aws_cloudwatch as cw, aws_cloudwatch_actions as cwa
+
+# ── Intent criterion: portfolio loads within 2s ────────────────────────────
+portfolio_p99 = cw.Alarm(self, "PortfolioP99",
+    alarm_name=f"finapp-{env_name}-portfolio-p99-latency",
+    metric=portfolio_fn.metric_duration(statistic="p99"),
+    threshold=2000,  # milliseconds — Intent Document criterion
+    evaluation_periods=3,
+    alarm_description="P99 Lambda duration exceeds 2s Intent criterion",
+)
+
+# ── Security Intent: detect if Alpaca key appears in logs ─────────────────
+key_leak_alarm = cw.MetricFilter(self, "AlpacaKeyLeakFilter",
+    log_group=audit_logs,
+    metric_name="AlpacaKeyInLogs",
+    metric_namespace="finapp/security",
+    filter_pattern=cw.FilterPattern.literal("APCA-API-KEY-ID"),
+    metric_value="1",
+)
+cw.Alarm(self, "AlpacaKeyLeakAlarm",
+    alarm_name=f"finapp-{env_name}-alpaca-key-in-logs",
+    metric=cw.Metric(namespace="finapp/security", metric_name="AlpacaKeyInLogs"),
+    threshold=0,
+    comparison_operator=cw.ComparisonOperator.GREATER_THAN_THRESHOLD,
+    evaluation_periods=1,
+    treat_missing_data=cw.TreatMissingData.NOT_BREACHING,
+    alarm_description="CRITICAL: Alpaca API key detected in logs — Security Intent violation",
+)
+
+# ── Aurora connection exhaustion ───────────────────────────────────────────
+cw.Alarm(self, "AuroraConnectionAlarm",
+    alarm_name=f"finapp-{env_name}-aurora-connections",
+    metric=cw.Metric(
+        namespace="AWS/RDS",
+        metric_name="DatabaseConnections",
+        dimensions_map={"DBClusterIdentifier": db_cluster.cluster_identifier},
+    ),
+    threshold=80,  # % of max_connections; Aurora Serverless v2 default is ~90
+    evaluation_periods=2,
+    alarm_description="Aurora approaching connection limit — Lambda pool misconfigured?",
+)
+</pre>
+
+<h2>Known Incident Playbooks</h2>
+<p>The four most common failures in this architecture:</p>
+
+<div class="incident">
+  <div class="i-title">INC-001: Lambda Cold Start Spike at Market Open (09:30 ET)</div>
+  <table>
+    <tr><td>Symptom</td><td>P99 latency spikes to 5–8s at market open; PortfolioP99 alarm fires</td></tr>
+    <tr><td>Root cause</td><td>Lambda containers purged during overnight off-hours; first-request cold start includes Python package import + Secrets Manager call (~2s)</td></tr>
+    <tr><td>Immediate mitigation</td><td>Lambda Provisioned Concurrency: <code>portfolio_fn.add_alias("live", provisioned_concurrent_executions=2)</code> — keeps 2 containers warm at all times</td></tr>
+    <tr><td>Permanent fix</td><td>Add provisioned concurrency to CDK stack; schedule scale-down post-market; update CDK stack and re-deploy</td></tr>
+    <tr><td>What NOT to do</td><td>Do not increase Lambda memory as primary fix — cold starts are dominated by import time, not compute</td></tr>
+  </table>
+</div>
+
+<div class="incident">
+  <div class="i-title">INC-002: Alpaca API Rate Limit (429)</div>
+  <table>
+    <tr><td>Symptom</td><td>Portfolio handler returns 502; CloudWatch shows "Rate limit exceeded" in Lambda logs</td></tr>
+    <tr><td>Root cause</td><td>Alpaca paper API limits: 200 requests/min for market data; multiple Lambda invocations can exceed this during volatile markets</td></tr>
+    <tr><td>Immediate mitigation</td><td>Check DynamoDB price cache hit rate — if TTL is too short, cache is expiring and Lambdas are re-fetching. Increase TTL to 10s for quotes.</td></tr>
+    <tr><td>Diagnosis</td><td><code>aws logs insights --log-group /finapp/prod/audit --query 'filter @message like "429"'</code></td></tr>
+    <tr><td>Permanent fix</td><td>Implement exponential backoff with jitter in Alpaca client; cache market data in DynamoDB; circuit breaker pattern for market data calls</td></tr>
+  </table>
+</div>
+
+<div class="incident">
+  <div class="i-title">INC-003: WebSocket Connection Drops</div>
+  <table>
+    <tr><td>Symptom</td><td>Users report price display freezes; portfolio value stops updating</td></tr>
+    <tr><td>Root cause</td><td>API GW WebSocket idle timeout is 10 minutes; Alpaca stream may silently drop on Alpaca's side during low-activity periods</td></tr>
+    <tr><td>Immediate mitigation</td><td>Implement client-side reconnect with exponential backoff; send ping every 3 minutes to keep connection alive</td></tr>
+    <tr><td>Diagnosis</td><td>Check <code>$connect</code> / <code>$disconnect</code> Lambda logs for connection churn rate</td></tr>
+    <tr><td>Permanent fix</td><td>Add heartbeat endpoint; implement frontend auto-reconnect with visual indicator</td></tr>
+  </table>
+</div>
+
+<div class="incident">
+  <div class="i-title">INC-004: Aurora Serverless v2 Connection Exhaustion</div>
+  <table>
+    <tr><td>Symptom</td><td>Order submissions return 500; Lambda logs show "too many clients already"</td></tr>
+    <tr><td>Root cause</td><td>Each Lambda invocation opens a new connection; at scale, connection count exceeds Aurora's limit. Lambda is stateless — connections don't persist across invocations by default.</td></tr>
+    <tr><td>Immediate mitigation</td><td>Enable RDS Proxy — it pools connections between Lambda and Aurora. Critical fix, not optional at any real load.</td></tr>
+    <tr><td>Permanent fix</td><td>Add <code>aws_rds.DatabaseProxy</code> to CDK stack; all Lambda DB connections route through the proxy</td></tr>
+    <tr><td>Note</td><td>This is a known Lambda + RDS architecture gap. RDS Proxy should have been in the initial CDK stack.</td></tr>
+  </table>
+</div>
+
+<div class="warn">
+  <strong>Financial system invariants — never break these during incident response:</strong>
+  <ul style="margin-top:.5rem;">
+    <li>Never DELETE or UPDATE rows in <code>audit_events</code> — even to "fix" a bad entry</li>
+    <li>Never manually modify order status in the database without a corresponding audit event INSERT</li>
+    <li>Never disable CloudWatch log retention to save costs during an incident</li>
+    <li>Never expose the Alpaca secret ARN or value in a Slack incident channel</li>
+  </ul>
+</div>
+
+<h2>Runbook Document Location</h2>
+<pre>
+docs/
+  runbook/
+    runbook.md            # main document — overview, links, contacts
+    inc-001-cold-start.md
+    inc-002-rate-limit.md
+    inc-003-websocket.md
+    inc-004-aurora-connections.md
+</pre>
+
+<h2>Keeping the Runbook Current</h2>
+<p>A runbook that's 6 months out of date is worse than no runbook — it sends on-call engineers down the wrong path. The discipline:</p>
+<ul>
+  <li>After every incident, update the playbook within 24 hours (while memory is fresh)</li>
+  <li>After every deployment that changes system behavior, review the relevant playbook sections</li>
+  <li>On the first Monday of each month, check that dashboard links still work and alarm thresholds still match reality</li>
+</ul>
+
+<div class="quiz">
+  <h2>Check Your Understanding</h2>
+  <p style="font-size:.9rem;color:var(--muted);margin-bottom:1.2rem;">Recall from memory.</p>
+  <div id="q1">
+    <p class="quiz-q">1. INC-004 (Aurora connection exhaustion) could have been prevented. Which CDK construct should have been in the initial stack?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q1" value="a">Read replicas for Aurora Serverless v2 to distribute the load</label></li>
+      <li><label><input type="radio" name="q1" value="b">RDS Proxy, which pools connections between Lambda and Aurora</label></li>
+      <li><label><input type="radio" name="q1" value="c">A DynamoDB table to cache order state and reduce Aurora queries</label></li>
+      <li><label><input type="radio" name="q1" value="d">Lambda concurrency reservation to cap the number of simultaneous connections</label></li>
+    </ul>
+    <button class="btn" onclick="check('q1','b','Correct. RDS Proxy sits between Lambda and Aurora and maintains a persistent connection pool. Lambda invocations borrow a connection from the pool rather than opening a new one each time. Without it, N concurrent Lambda invocations open N database connections — Aurora\'s connection limit is easily exceeded.')">Check</button>
+    <div class="feedback" id="q1-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+  <div id="q2">
+    <p class="quiz-q">2. The CloudWatch alarm <code>AlpacaKeyLeakAlarm</code> uses a metric filter with pattern <code>APCA-API-KEY-ID</code>. Which IDD document requires this alarm?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q2" value="a">ADR-001: Use AWS over Azure</label></li>
+      <li><label><input type="radio" name="q2" value="b">The Intent Document success criteria</label></li>
+      <li><label><input type="radio" name="q2" value="c">The CLAUDE.md critical rule: "Never log the Authorization header or Alpaca key values"</label></li>
+      <li><label><input type="radio" name="q2" value="d">The Data Model Document financial precision rules</label></li>
+    </ul>
+    <button class="btn" onclick="check('q2','c','Correct. CLAUDE.md rule: "Add a CloudWatch Logs Insights alert if the string APCA-API-KEY-ID appears in logs." This alarm is the technical enforcement of that rule — passive documentation is not enough; the system must alert when the rule is violated.')">Check</button>
+    <div class="feedback" id="q2-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+  <div id="q3">
+    <p class="quiz-q">3. After a production incident reveals a new failure mode, when should the runbook be updated?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q3" value="a">At the next quarterly documentation review</label></li>
+      <li><label><input type="radio" name="q3" value="b">Only when the underlying bug is permanently fixed</label></li>
+      <li><label><input type="radio" name="q3" value="c">Within 24 hours of the incident, while details are fresh</label></li>
+      <li><label><input type="radio" name="q3" value="d">Before the next deployment to the same environment</label></li>
+    </ul>
+    <button class="btn" onclick="check('q3','c','Correct. Within 24 hours — Phase 3 "Document Reality" is a discipline, not a milestone. A runbook written 2 weeks after the incident will miss details. The root cause, the symptoms, the exact commands used to diagnose it — all of this decays fast. Update immediately, before the details blur.')">Check</button>
+    <div class="feedback" id="q3-fb"></div>
+  </div>
+</div>
+
+<div class="primary-source">
+  <strong>Recommended primary source:</strong><br>
+  <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html">Amazon CloudWatch Documentation</a> — read "Using CloudWatch Alarms" and "CloudWatch Logs Insights Query Syntax". Takes ~20 minutes. You will use both every time an incident fires.
+</div>
+
+<h2>What's Next</h2>
+<p><strong>Lesson 10 (Final)</strong> brings together everything from this track: a complete end-to-end feature walkthrough, a one-page IDD Cheat Sheet, a comprehensive final quiz, and next steps as you take this methodology into real production work.</p>
+
+<div class="ask-me"><strong>Ask your teacher anything.</strong> Want to see the full RDS Proxy CDK construct? Unsure how to write a CloudWatch Logs Insights query for a specific incident? Your teacher is here.</div>
+
+<div class="footer">
+  <ol>
+    <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html">Amazon CloudWatch Alarms</a></li>
+    <li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy.html">Amazon RDS Proxy — Lambda Connection Pooling</a></li>
+  </ol>
+  <p style="margin-top:1rem;"><a href="0008-testing-the-spec.html">← Lesson 8</a> &nbsp;·&nbsp; <a href="../reference/glossary.html">Glossary</a></p>
+</div>
+</div>
+<script>
+function check(qId,correct,explanation){
+  const sel=document.querySelector('input[name="'+qId+'"]:checked');
+  const fb=document.getElementById(qId+'-fb');
+  if(!sel){fb.textContent='Select an answer first.';fb.className='feedback wrong';fb.style.display='block';return;}
+  fb.textContent=sel.value===correct?'✓ '+explanation:'✗ Not quite. '+explanation;
+  fb.className='feedback '+(sel.value===correct?'correct':'wrong');
+  fb.style.display='block';
+}
+</script>
+</body>
+</html>

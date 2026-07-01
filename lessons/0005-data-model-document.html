@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5 — Data Model Document</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#5f6b7a; --accent:#1a4f8a;
+    --green:#1a6e3c; --amber:#7a5200; --red:#8a1a1a; --purple:#4a1a8a;
+    --rule:#d8dde4; --bg:#fafaf8; --card:#ffffff; --code-bg:#f3f4f6;
+    --pg:#336791; /* PostgreSQL blue */
+    --dynamo:#c7511f; /* DynamoDB orange */
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:17px;line-height:1.75;color:var(--ink);background:var(--bg);}
+  .page{max-width:920px;margin:0 auto;padding:3rem 2rem 6rem;}
+
+  .lesson-meta{font-family:'Helvetica Neue',sans-serif;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.5rem;}
+  h1{font-size:2.1rem;font-weight:normal;letter-spacing:-0.02em;line-height:1.25;margin-bottom:0.4rem;}
+  .tagline{color:var(--muted);font-size:1rem;font-style:italic;margin-bottom:2.5rem;border-bottom:1px solid var(--rule);padding-bottom:1.5rem;}
+  h2{font-family:'Helvetica Neue',sans-serif;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin:2.8rem 0 0.8rem;}
+  h3{font-size:1.05rem;font-weight:bold;margin:1.8rem 0 0.4rem;}
+  p{margin-bottom:1rem;}
+  ul,ol{margin:0 0 1rem 1.4rem;}
+  li{margin-bottom:0.4rem;}
+  a{color:var(--accent);}
+
+  .callout{background:var(--card);border-left:4px solid var(--accent);padding:1rem 1.2rem;margin:1.5rem 0;font-size:0.95rem;border-radius:0 4px 4px 0;}
+  .callout strong{color:var(--accent);}
+  .warn{background:#fff8f0;border-left:4px solid var(--dynamo);padding:1rem 1.2rem;margin:1.5rem 0;font-size:0.93rem;border-radius:0 4px 4px 0;}
+  .warn strong{color:var(--dynamo);}
+  .ai-context{background:#f0f4ff;border:1px solid #c2d0ef;border-radius:6px;padding:1rem 1.2rem;margin:1.5rem 0;font-size:0.9rem;}
+  .ai-context strong{color:var(--accent);}
+
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.2rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.6;margin:0.8rem 0 1.5rem;}
+  code{font-family:'Courier New',monospace;font-size:0.88em;background:var(--code-bg);padding:0.1em 0.3em;border-radius:3px;}
+
+  /* Storage decision card */
+  .store-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.2rem 0 1.8rem;}
+  @media(max-width:600px){.store-grid{grid-template-columns:1fr;}}
+  .store-card{background:var(--card);border:2px solid var(--rule);border-radius:8px;padding:1.1rem 1.3rem;}
+  .store-card.pg{border-color:var(--pg);}
+  .store-card.dynamo{border-color:var(--dynamo);}
+  .store-badge{display:inline-block;font-family:'Helvetica Neue',sans-serif;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;padding:0.2rem 0.6rem;border-radius:3px;margin-bottom:0.6rem;}
+  .store-badge.pg{background:#e8f0fa;color:var(--pg);}
+  .store-badge.dynamo{background:#fdf0e8;color:var(--dynamo);}
+  .store-title{font-weight:bold;font-size:0.95rem;margin-bottom:0.4rem;}
+  .store-body{font-size:0.88rem;color:var(--ink);}
+  .store-body ul{margin-left:1rem;}
+
+  /* ER diagram */
+  .er-diagram{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:1.2rem 0 1.8rem;overflow-x:auto;}
+  .er-flow{display:flex;align-items:flex-start;gap:1.2rem;flex-wrap:nowrap;min-width:600px;}
+  .er-entity{background:#f0f4ff;border:2px solid var(--accent);border-radius:6px;padding:0.6rem 0.9rem;font-family:'Helvetica Neue',sans-serif;min-width:120px;}
+  .er-entity.ephemeral{background:#fdf0e8;border-color:var(--dynamo);}
+  .er-entity .ename{font-weight:700;font-size:0.85rem;color:var(--accent);margin-bottom:0.3rem;}
+  .er-entity .ephemeral .ename{color:var(--dynamo);}
+  .er-entity .efields{font-size:0.72rem;color:var(--muted);line-height:1.5;}
+  .er-entity.ephemeral .ename{color:var(--dynamo);}
+  .er-connector{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0.2rem;padding-top:1.5rem;}
+  .er-connector .rel-label{font-size:0.68rem;font-family:'Helvetica Neue',sans-serif;color:var(--muted);white-space:nowrap;}
+  .er-connector .arrow{font-size:1.1rem;color:var(--muted);}
+
+  /* Schema tables */
+  .schema-block{background:var(--card);border:1px solid var(--rule);border-radius:8px;margin:1.2rem 0 1.8rem;overflow:hidden;}
+  .schema-header{display:flex;align-items:center;gap:0.8rem;padding:0.8rem 1.2rem;border-bottom:1px solid var(--rule);}
+  .schema-header .table-name{font-family:'Courier New',monospace;font-weight:bold;font-size:0.95rem;color:var(--accent);}
+  .schema-header .store-tag{font-family:'Helvetica Neue',sans-serif;font-size:0.7rem;font-weight:700;text-transform:uppercase;padding:0.15rem 0.5rem;border-radius:3px;}
+  .schema-header .store-tag.pg{background:#e8f0fa;color:var(--pg);}
+  .schema-header .store-tag.dynamo{background:#fdf0e8;color:var(--dynamo);}
+  .schema-header .desc{font-size:0.88rem;color:var(--muted);flex:1;}
+  .schema-table{width:100%;border-collapse:collapse;font-size:0.83rem;font-family:'Helvetica Neue',sans-serif;}
+  .schema-table th{padding:0.4rem 0.9rem;text-align:left;background:var(--bg);border-bottom:2px solid var(--rule);font-weight:600;font-size:0.78rem;}
+  .schema-table td{padding:0.4rem 0.9rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+  .schema-table tr:last-child td{border-bottom:none;}
+  .pk{font-size:0.68rem;font-weight:700;color:var(--amber);text-transform:uppercase;border:1px solid var(--amber);padding:0.1rem 0.3rem;border-radius:2px;}
+  .fk{font-size:0.68rem;font-weight:700;color:var(--accent);text-transform:uppercase;border:1px solid var(--accent);padding:0.1rem 0.3rem;border-radius:2px;}
+  .nn{font-size:0.68rem;color:var(--red);font-weight:600;}
+  .type-sql{font-family:'Courier New',monospace;font-size:0.8rem;color:var(--purple);}
+  .idx-block{padding:0.6rem 0.9rem 0.9rem;border-top:1px solid var(--rule);font-size:0.82rem;background:var(--bg);}
+  .idx-block .idx-label{font-family:'Helvetica Neue',sans-serif;font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:0.3rem;}
+  .idx-block code{font-size:0.8rem;}
+
+  /* Precision table */
+  .prec-table{width:100%;border-collapse:collapse;font-size:0.85rem;font-family:'Helvetica Neue',sans-serif;margin:0.8rem 0 1.5rem;}
+  .prec-table th{padding:0.45rem 0.8rem;text-align:left;background:var(--accent);color:#fff;font-size:0.78rem;}
+  .prec-table td{padding:0.45rem 0.8rem;border-bottom:1px solid var(--rule);}
+  .prec-table tr:last-child td{border-bottom:none;}
+  .prec-table tr:nth-child(even) td{background:#f8f9fc;}
+  .bad{color:var(--red);font-weight:600;}
+  .good{color:var(--green);font-weight:600;}
+
+  /* Quiz */
+  .quiz{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:2.5rem 0;}
+  .quiz h2{margin-top:0;}
+  .quiz-q{font-weight:bold;margin-bottom:1rem;font-size:0.97rem;}
+  .options{list-style:none;margin:0 0 0.8rem;padding:0;}
+  .options li{margin-bottom:0.5rem;}
+  .options label{display:flex;align-items:flex-start;gap:0.6rem;cursor:pointer;padding:0.5rem 0.7rem;border-radius:4px;border:1px solid var(--rule);background:var(--bg);font-size:0.92rem;transition:background 0.15s;}
+  .options label:hover{background:#eef2ff;}
+  .options input[type=radio]{margin-top:0.25rem;flex-shrink:0;}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;padding:0.55rem 1.3rem;border-radius:4px;cursor:pointer;font-size:0.9rem;font-family:'Helvetica Neue',sans-serif;margin-top:0.5rem;}
+  .btn:hover{background:#163e6e;}
+  .feedback{margin-top:0.8rem;padding:0.6rem 0.9rem;border-radius:4px;font-size:0.9rem;display:none;}
+  .feedback.correct{background:#d4edda;color:var(--green);border:1px solid #b8dfc4;}
+  .feedback.wrong  {background:#fde8e8;color:var(--red);  border:1px solid #f3c5c5;}
+  .quiz-sep{border:none;border-top:1px solid var(--rule);margin:1.5rem 0;}
+
+  .primary-source{background:#f0f4ff;border:1px solid #c2d0ef;border-radius:6px;padding:1rem 1.2rem;margin:2rem 0;font-size:0.9rem;}
+  .primary-source strong{color:var(--accent);}
+  .ask-me{background:#fffbea;border:1px solid #f0d060;border-radius:6px;padding:0.8rem 1rem;margin:1rem 0;font-size:0.88rem;}
+  .cite{font-size:0.8rem;color:var(--muted);vertical-align:super;}
+  .cite a{color:var(--muted);}
+  .footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--rule);font-size:0.85rem;color:var(--muted);}
+  .footer ol{margin-left:1.2rem;margin-top:0.5rem;}
+  .footer li{margin-bottom:0.3rem;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="lesson-meta">Lesson 5 of ? &nbsp;·&nbsp; Intent-Driven Development &nbsp;·&nbsp; Financial Web App Track</div>
+<h1>Data Model Document</h1>
+<p class="tagline">The entities, relationships, and precision rules that turn your OpenAPI schemas into a real database — before you write a migration.</p>
+
+<!-- ─── WHY ─── -->
+<h2>Why a Separate Data Model Document</h2>
+
+<p>By the end of Lesson 3 you had an OpenAPI spec with schemas like <code>Order</code>, <code>Position</code>, and <code>PortfolioSummary</code>. Those are API shapes — what the frontend sees. The Data Model Document answers a different question: <strong>what actually gets persisted, in which store, in which format?</strong></p>
+
+<p>The two are related but not identical. <code>PortfolioSummary</code> is a calculated view — it is never stored. <code>Order</code> in the API is a snapshot of Alpaca's state; our database row is a leaner local record with an audit trail attached. Getting this distinction wrong early means migrations and backfills later.</p>
+
+<div class="callout">
+  <strong>In the IDD stack:</strong> API Spec defines the contract to the outside world. The Data Model Document defines the internal storage layer. Neither should be derived by guessing at the other — they are separate documents for a reason.
+</div>
+
+<!-- ─── STORAGE DECISION ─── -->
+<h2>Storage Technology Decision — ADR-004</h2>
+
+<p>The storage choice is itself an architecture decision. It belongs in an ADR (ADR-004). Here is the summary:</p>
+
+<div class="store-grid">
+  <div class="store-card pg">
+    <div class="store-badge pg">Primary Store</div>
+    <div class="store-title">RDS Aurora Serverless v2 (PostgreSQL)</div>
+    <div class="store-body">
+      <ul>
+        <li>ACID transactions — essential when inserting an Order + AuditEvent atomically</li>
+        <li>Native <code>NUMERIC</code> / <code>DECIMAL</code> type — exact financial arithmetic</li>
+        <li>Relational joins for order history queries</li>
+        <li>Scales to zero outside market hours — no idle cost on Aurora Serverless v2</li>
+        <li>IAM database auth — no password, uses IAM token (aligns with Security Intent)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="store-card dynamo">
+    <div class="store-badge dynamo">Ephemeral Cache</div>
+    <div class="store-title">Amazon DynamoDB</div>
+    <div class="store-body">
+      <ul>
+        <li>Stores the last WebSocket price tick per symbol</li>
+        <li>Write-heavy (tick per symbol per second during market hours), no joins needed</li>
+        <li>TTL attribute auto-expires stale prices after market close</li>
+        <li>Single-table design: PK = <code>SYMBOL#AAPL</code>, no schema to migrate</li>
+        <li>Not for financial records — only for the live price display layer</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="warn">
+  <strong>Why not DynamoDB for everything?</strong> DynamoDB uses eventual consistency by default and has no native decimal type — monetary values would be stored as strings or floats, both problematic. For financial records that require ACID guarantees (an order insertion that also writes an audit event must be atomic), PostgreSQL is the correct choice.<a class="cite" href="https://testdriven.io/blog/postgres-vs-dynamodb/"><sup>[1]</sup></a>
+</div>
+
+<!-- ─── PRECISION ─── -->
+<h2>The Financial Precision Rules — The Most Important Section</h2>
+
+<p>Precision errors in financial software cause real money discrepancies. This is not theoretical:<a class="cite" href="https://www.bytebase.com/blog/rds-vs-dynamodb/"><sup>[2]</sup></a></p>
+
+<table class="prec-table">
+  <thead>
+    <tr><th>Value type</th><th>Wrong type</th><th>Correct SQL type</th><th>Correct Python type</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Monetary amount (USD)</td>
+      <td><span class="bad">FLOAT / DOUBLE</span></td>
+      <td><code>NUMERIC(19, 4)</code></td>
+      <td><code>decimal.Decimal</code></td>
+      <td>IEEE 754 cannot represent 0.1 exactly — rounding errors compound in calculations</td>
+    </tr>
+    <tr>
+      <td>Share quantity</td>
+      <td><span class="bad">INTEGER</span></td>
+      <td><code>NUMERIC(19, 8)</code></td>
+      <td><code>decimal.Decimal</code></td>
+      <td>Alpaca supports fractional shares (0.00100000 shares of AAPL)</td>
+    </tr>
+    <tr>
+      <td>Price per share</td>
+      <td><span class="bad">FLOAT</span></td>
+      <td><code>NUMERIC(19, 4)</code></td>
+      <td><code>decimal.Decimal</code></td>
+      <td>Sub-penny pricing exists; 4 decimal places preserves accuracy</td>
+    </tr>
+    <tr>
+      <td>P&L percentage</td>
+      <td><span class="bad">FLOAT</span></td>
+      <td><code>NUMERIC(10, 6)</code></td>
+      <td><code>decimal.Decimal</code></td>
+      <td>Stored as fraction (0.028100 = 2.81%); float drift at 6th decimal is visible in UI</td>
+    </tr>
+    <tr>
+      <td>Primary keys</td>
+      <td><span class="bad">SERIAL / INT</span></td>
+      <td><code>UUID</code></td>
+      <td><code>uuid.UUID</code></td>
+      <td>UUIDs are safe to generate client-side (idempotency keys), don't leak record counts</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ─── ER DIAGRAM ─── -->
+<h2>Entity Relationships</h2>
+
+<div class="er-diagram">
+  <div style="font-family:'Helvetica Neue',sans-serif;font-size:0.72rem;color:var(--muted);margin-bottom:1rem;">
+    Read: <strong>1──&lt;</strong> = one-to-many &nbsp;·&nbsp; <strong>1──1</strong> = one-to-one &nbsp;·&nbsp;
+    <span style="background:#e8f0fa;color:var(--pg);padding:0.1rem 0.4rem;border-radius:3px;font-weight:600;">Aurora</span> = RDS Aurora PostgreSQL &nbsp;·&nbsp;
+    <span style="background:#fdf0e8;color:var(--dynamo);padding:0.1rem 0.4rem;border-radius:3px;font-weight:600;">DynamoDB</span> = ephemeral cache
+  </div>
+  <div class="er-flow">
+    <div class="er-entity">
+      <div class="ename">users</div>
+      <div class="efields">id (PK)<br>cognito_sub<br>email<br>created_at</div>
+    </div>
+    <div class="er-connector">
+      <div class="rel-label">1──&lt;</div>
+    </div>
+    <div class="er-entity">
+      <div class="ename">alpaca_accounts</div>
+      <div class="efields">id (PK)<br>user_id (FK)<br>alpaca_account_id<br>environment</div>
+    </div>
+    <div class="er-connector">
+      <div class="rel-label">1──&lt;</div>
+    </div>
+    <div class="er-entity">
+      <div class="ename">orders</div>
+      <div class="efields">id (PK)<br>user_id (FK)<br>alpaca_order_id<br>symbol · qty · side<br>status · submitted_at</div>
+    </div>
+    <div class="er-connector">
+      <div class="rel-label">1──&lt;</div>
+    </div>
+    <div class="er-entity">
+      <div class="ename">audit_events</div>
+      <div class="efields">id (PK)<br>order_id (FK)<br>event_type<br>payload (JSONB)<br>created_at</div>
+    </div>
+    <div class="er-connector" style="padding-top:2.5rem;">
+      <div class="rel-label" style="writing-mode:horizontal-tb;">separate store</div>
+      <div class="arrow">⋯</div>
+    </div>
+    <div class="er-entity ephemeral">
+      <div class="ename" style="color:var(--dynamo);">price_cache</div>
+      <div class="efields">PK: SYMBOL#AAPL<br>price · timestamp<br>TTL</div>
+    </div>
+  </div>
+  <div style="font-size:0.8rem;color:var(--muted);font-family:'Helvetica Neue',sans-serif;margin-top:1rem;font-style:italic;">
+    Note: positions and portfolio summary are <strong>not persisted</strong> — they are calculated live from the Alpaca API on each request and are not owned by our database.
+  </div>
+</div>
+
+<!-- ─── SCHEMAS ─── -->
+<h2>Entity Schemas — DDL + Design Notes</h2>
+
+<!-- users -->
+<div class="schema-block">
+  <div class="schema-header">
+    <span class="table-name">users</span>
+    <span class="store-tag pg">Aurora</span>
+    <span class="desc">Application users, keyed by Cognito sub. Minimal — identity is owned by Cognito.</span>
+  </div>
+  <table class="schema-table">
+    <thead><tr><th>Column</th><th>SQL Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td><span class="type-sql">UUID</span></td><td><span class="pk">PK</span> <span class="nn">NOT NULL</span></td><td>Generated server-side via <code>gen_random_uuid()</code></td></tr>
+      <tr><td><code>cognito_sub</code></td><td><span class="type-sql">TEXT</span></td><td><span class="nn">NOT NULL</span> UNIQUE</td><td>Cognito user pool subject — the stable identity anchor</td></tr>
+      <tr><td><code>email</code></td><td><span class="type-sql">TEXT</span></td><td><span class="nn">NOT NULL</span> UNIQUE</td><td>Mirrored from Cognito for display; Cognito is authoritative</td></tr>
+      <tr><td><code>created_at</code></td><td><span class="type-sql">TIMESTAMPTZ</span></td><td><span class="nn">NOT NULL</span> DEFAULT now()</td><td>Always store timestamps with timezone (UTC)</td></tr>
+    </tbody>
+  </table>
+  <div class="idx-block">
+    <div class="idx-label">Indexes</div>
+    <code>UNIQUE(cognito_sub)</code> — lookup by JWT sub on every authenticated request
+  </div>
+</div>
+
+<!-- alpaca_accounts -->
+<div class="schema-block">
+  <div class="schema-header">
+    <span class="table-name">alpaca_accounts</span>
+    <span class="store-tag pg">Aurora</span>
+    <span class="desc">Links an app user to their Alpaca brokerage account. One-to-one enforced by UNIQUE constraint.</span>
+  </div>
+  <table class="schema-table">
+    <thead><tr><th>Column</th><th>SQL Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td><span class="type-sql">UUID</span></td><td><span class="pk">PK</span> <span class="nn">NOT NULL</span></td><td></td></tr>
+      <tr><td><code>user_id</code></td><td><span class="type-sql">UUID</span></td><td><span class="fk">FK</span> → users.id UNIQUE <span class="nn">NOT NULL</span></td><td>UNIQUE enforces 1-to-1 with users</td></tr>
+      <tr><td><code>alpaca_account_id</code></td><td><span class="type-sql">TEXT</span></td><td><span class="nn">NOT NULL</span></td><td>Alpaca-assigned account ID, e.g. <code>PA3MXWT9ABCD</code></td></tr>
+      <tr><td><code>environment</code></td><td><span class="type-sql">TEXT</span></td><td>CHECK IN ('paper','live') <span class="nn">NOT NULL</span></td><td>Prevents accidental live trading in dev</td></tr>
+      <tr><td><code>created_at</code></td><td><span class="type-sql">TIMESTAMPTZ</span></td><td><span class="nn">NOT NULL</span> DEFAULT now()</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="idx-block">
+    <div class="idx-label">Indexes</div>
+    <code>UNIQUE(user_id)</code> — enforces one Alpaca account per user &nbsp;·&nbsp; <code>INDEX(alpaca_account_id)</code> — lookup by Alpaca ID on webhook receipt
+  </div>
+</div>
+
+<!-- orders -->
+<div class="schema-block">
+  <div class="schema-header">
+    <span class="table-name">orders</span>
+    <span class="store-tag pg">Aurora</span>
+    <span class="desc">Our record of every order submitted through the app. Authoritative source for the audit trail. Not a mirror of Alpaca's full order history.</span>
+  </div>
+  <table class="schema-table">
+    <thead><tr><th>Column</th><th>SQL Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td><span class="type-sql">UUID</span></td><td><span class="pk">PK</span> <span class="nn">NOT NULL</span></td><td>Also used as the Idempotency-Key in the API spec</td></tr>
+      <tr><td><code>user_id</code></td><td><span class="type-sql">UUID</span></td><td><span class="fk">FK</span> → users.id <span class="nn">NOT NULL</span></td><td></td></tr>
+      <tr><td><code>alpaca_order_id</code></td><td><span class="type-sql">UUID</span></td><td>UNIQUE</td><td>Set after Alpaca confirms; NULL until then</td></tr>
+      <tr><td><code>symbol</code></td><td><span class="type-sql">TEXT</span></td><td><span class="nn">NOT NULL</span></td><td>Ticker, e.g. <code>AAPL</code></td></tr>
+      <tr><td><code>qty</code></td><td><span class="type-sql">NUMERIC(19,8)</span></td><td><span class="nn">NOT NULL</span> CHECK &gt; 0</td><td>8 decimal places for fractional shares</td></tr>
+      <tr><td><code>side</code></td><td><span class="type-sql">TEXT</span></td><td>CHECK IN ('buy','sell') <span class="nn">NOT NULL</span></td><td></td></tr>
+      <tr><td><code>order_type</code></td><td><span class="type-sql">TEXT</span></td><td>CHECK IN ('market','limit','stop','stop_limit') <span class="nn">NOT NULL</span></td><td></td></tr>
+      <tr><td><code>limit_price</code></td><td><span class="type-sql">NUMERIC(19,4)</span></td><td>NULLABLE</td><td>NULL for market orders</td></tr>
+      <tr><td><code>status</code></td><td><span class="type-sql">TEXT</span></td><td><span class="nn">NOT NULL</span> DEFAULT 'pending'</td><td>Mirrors Alpaca order status enum</td></tr>
+      <tr><td><code>submitted_at</code></td><td><span class="type-sql">TIMESTAMPTZ</span></td><td><span class="nn">NOT NULL</span> DEFAULT now()</td><td></td></tr>
+      <tr><td><code>filled_at</code></td><td><span class="type-sql">TIMESTAMPTZ</span></td><td>NULLABLE</td><td>Set on fill webhook from Alpaca</td></tr>
+      <tr><td><code>filled_avg_price</code></td><td><span class="type-sql">NUMERIC(19,4)</span></td><td>NULLABLE</td><td>Set on fill; exact decimal from Alpaca</td></tr>
+    </tbody>
+  </table>
+  <div class="idx-block">
+    <div class="idx-label">Indexes</div>
+    <code>INDEX(user_id, submitted_at DESC)</code> — order history query for a user (most recent first)<br>
+    <code>INDEX(status)</code> — filter open orders for monitoring<br>
+    <code>UNIQUE(alpaca_order_id)</code> — deduplication on webhook delivery
+  </div>
+</div>
+
+<!-- audit_events -->
+<div class="schema-block">
+  <div class="schema-header">
+    <span class="table-name">audit_events</span>
+    <span class="store-tag pg">Aurora</span>
+    <span class="desc">Immutable append-only log of every state change to an order. No UPDATE or DELETE ever runs on this table — only INSERT.</span>
+  </div>
+  <table class="schema-table">
+    <thead><tr><th>Column</th><th>SQL Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td><span class="type-sql">UUID</span></td><td><span class="pk">PK</span> <span class="nn">NOT NULL</span></td><td></td></tr>
+      <tr><td><code>order_id</code></td><td><span class="type-sql">UUID</span></td><td><span class="fk">FK</span> → orders.id <span class="nn">NOT NULL</span></td><td></td></tr>
+      <tr><td><code>event_type</code></td><td><span class="type-sql">TEXT</span></td><td><span class="nn">NOT NULL</span></td><td><code>submitted</code> | <code>filled</code> | <code>cancelled</code> | <code>rejected</code></td></tr>
+      <tr><td><code>actor_user_id</code></td><td><span class="type-sql">UUID</span></td><td><span class="nn">NOT NULL</span></td><td>The user who triggered this event (for repudiation defence)</td></tr>
+      <tr><td><code>source_ip</code></td><td><span class="type-sql">INET</span></td><td><span class="nn">NOT NULL</span></td><td>From API Gateway request context</td></tr>
+      <tr><td><code>payload</code></td><td><span class="type-sql">JSONB</span></td><td><span class="nn">NOT NULL</span></td><td>Full snapshot of order state at event time</td></tr>
+      <tr><td><code>created_at</code></td><td><span class="type-sql">TIMESTAMPTZ</span></td><td><span class="nn">NOT NULL</span> DEFAULT now()</td><td>Immutable — never updated</td></tr>
+    </tbody>
+  </table>
+  <div class="idx-block">
+    <div class="idx-label">Indexes</div>
+    <code>INDEX(order_id, created_at)</code> — full event history for an order<br>
+    <code>INDEX(actor_user_id, created_at DESC)</code> — user activity timeline<br>
+    <strong>Row-level security:</strong> application role has INSERT only — no UPDATE, no DELETE, ever.
+  </div>
+</div>
+
+<!-- price_cache -->
+<div class="schema-block">
+  <div class="schema-header">
+    <span class="table-name">price_cache</span>
+    <span class="store-tag dynamo">DynamoDB</span>
+    <span class="desc">Last known price per symbol from the Alpaca WebSocket stream. Ephemeral — not a financial record.</span>
+  </div>
+  <table class="schema-table">
+    <thead><tr><th>Attribute</th><th>DynamoDB Type</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>pk</code></td><td><span class="type-sql">String (PK)</span></td><td>Format: <code>SYMBOL#AAPL</code> — partition key is the symbol</td></tr>
+      <tr><td><code>price</code></td><td><span class="type-sql">String</span></td><td>Stored as string to preserve decimal precision (e.g. <code>"185.2300"</code>)</td></tr>
+      <tr><td><code>updated_at</code></td><td><span class="type-sql">String (ISO 8601)</span></td><td>Timestamp of the last WebSocket tick</td></tr>
+      <tr><td><code>ttl</code></td><td><span class="type-sql">Number (epoch)</span></td><td>DynamoDB TTL — set to market close + 1h; auto-deleted after hours</td></tr>
+    </tbody>
+  </table>
+  <div class="idx-block">
+    <div class="idx-label">Access pattern</div>
+    Single-item reads only: <code>GetItem(pk="SYMBOL#AAPL")</code>. No queries, no scans. Single-table design — all symbols in one table.
+  </div>
+</div>
+
+<!-- ─── WHAT IS NOT STORED ─── -->
+<h2>What Is Not Stored — And Why</h2>
+
+<p>Three entities from the API spec are deliberately absent from the database:</p>
+
+<ul>
+  <li><strong>positions</strong> — fetched live from <code>GET api.alpaca.markets/v2/positions</code> on every request. Alpaca is the authoritative source; duplicating it creates a consistency problem.</li>
+  <li><strong>portfolio_summary</strong> — a calculated view (equity + cash + P&L) derived from live Alpaca data. Persisting it creates stale data risk.</li>
+  <li><strong>market_data (historical)</strong> — out of scope per the Intent Document. Alpaca's Data API is the correct store for historical OHLCV data.</li>
+</ul>
+
+<div class="ai-context">
+  <strong>Agentic note:</strong> Drop this document at <code>docs/data-model/data-model-001.md</code>. When an agent generates a migration file or a SQLAlchemy model, it reads this document and will use <code>NUMERIC(19,4)</code> for prices, <code>UUID</code> for primary keys, <code>TIMESTAMPTZ</code> for timestamps, and append-only semantics for <code>audit_events</code> — without you repeating these constraints in every prompt.
+</div>
+
+<!-- ─── DDL SUMMARY ─── -->
+<h2>Key SQL Pattern — Atomic Order + Audit Insert</h2>
+
+<p>The most important database operation: inserting an order and its first audit event must be atomic. If the order inserts but the audit event fails (or vice versa), the audit trail is broken. This is why PostgreSQL over DynamoDB — a single transaction:</p>
+
+<pre>
+-- Python / psycopg3 example
+async with conn.transaction():
+    await conn.execute("""
+        INSERT INTO orders
+            (id, user_id, symbol, qty, side, order_type, limit_price, status)
+        VALUES
+            ($1, $2, $3, $4, $5, $6, $7, 'pending')
+    """, order_id, user_id, symbol, qty, side, order_type, limit_price)
+
+    await conn.execute("""
+        INSERT INTO audit_events
+            (id, order_id, event_type, actor_user_id, source_ip, payload)
+        VALUES
+            ($1, $2, 'submitted', $3, $4, $5)
+    """, audit_id, order_id, user_id, source_ip, order_snapshot_json)
+    # If either insert fails, the transaction rolls back — both or neither.
+</pre>
+
+<!-- ─── QUIZ ─── -->
+<div class="quiz">
+  <h2>Check Your Understanding</h2>
+  <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1.2rem;">Recall from memory before reviewing the lesson.</p>
+
+  <div id="q1">
+    <p class="quiz-q">1. You need to store a share quantity that supports fractional shares (e.g. 0.00250000 of AAPL). Which SQL column type is correct?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q1" value="a"> <code>FLOAT(8)</code> — 8-byte floating point, high precision</label></li>
+      <li><label><input type="radio" name="q1" value="b"> <code>INTEGER</code> — store as millishares (multiply by 1,000,000)</label></li>
+      <li><label><input type="radio" name="q1" value="c"> <code>NUMERIC(19, 8)</code> — exact decimal with 8 decimal places</label></li>
+      <li><label><input type="radio" name="q1" value="d"> <code>TEXT</code> — store as a string and parse in application code</label></li>
+    </ul>
+    <button class="btn" onclick="check('q1','c','Correct. NUMERIC(19,8) stores up to 19 significant digits with exactly 8 decimal places — sufficient for fractional shares like 0.00250000. FLOAT has precision drift. INTEGER forces a multiplier convention that\'s easy to forget. TEXT loses database-level arithmetic and constraints.')">Check</button>
+    <div class="feedback" id="q1-fb"></div>
+  </div>
+
+  <hr class="quiz-sep">
+
+  <div id="q2">
+    <p class="quiz-q">2. Why is <code>portfolio_summary</code> not stored in the database?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q2" value="a"> It would require a FLOAT column, which is not allowed</label></li>
+      <li><label><input type="radio" name="q2" value="b"> Alpaca's API is the authoritative source for account values; persisting a copy creates a consistency problem when the live value differs from the stored snapshot</label></li>
+      <li><label><input type="radio" name="q2" value="c"> Portfolio summaries change too frequently to store efficiently</label></li>
+      <li><label><input type="radio" name="q2" value="d"> The OpenAPI spec does not define a PortfolioSummary schema</label></li>
+    </ul>
+    <button class="btn" onclick="check('q2','b','Correct. If we store portfolio_value, it becomes stale the moment the next price tick arrives. Alpaca is the system of record for account values. We calculate and return it live on each request — we never own it.')">Check</button>
+    <div class="feedback" id="q2-fb"></div>
+  </div>
+
+  <hr class="quiz-sep">
+
+  <div id="q3">
+    <p class="quiz-q">3. The <code>audit_events</code> table is described as "append-only". What does this mean in practice?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q3" value="a"> Rows are automatically deleted after 90 days to save storage</label></li>
+      <li><label><input type="radio" name="q3" value="b"> The application role has INSERT permission only — no UPDATE or DELETE ever runs against this table</label></li>
+      <li><label><input type="radio" name="q3" value="c"> New records are always appended at the end of the table in insertion order</label></li>
+      <li><label><input type="radio" name="q3" value="d"> Each row contains a reference to the previous row, forming a chain</label></li>
+    </ul>
+    <button class="btn" onclick="check('q3','b','Correct. The database role used by the Lambda function is granted INSERT on audit_events — nothing else. This makes the table a trustworthy audit trail: once written, no application code can alter or delete an event. This is the technical implementation of the Repudiation control from the Security Intent Document.')">Check</button>
+    <div class="feedback" id="q3-fb"></div>
+  </div>
+
+  <hr class="quiz-sep">
+
+  <div id="q4">
+    <p class="quiz-q">4. Why is DynamoDB used for <code>price_cache</code> but <em>not</em> for <code>orders</code>?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q4" value="a"> DynamoDB is cheaper than Aurora for all workloads</label></li>
+      <li><label><input type="radio" name="q4" value="b"> Price cache is write-heavy, requires no joins, and the data is ephemeral — DynamoDB's strengths. Orders require ACID transactions (insert order + audit event atomically) and relational queries — PostgreSQL's strengths.</label></li>
+      <li><label><input type="radio" name="q4" value="c"> DynamoDB does not support UUID primary keys, so orders must use Aurora</label></li>
+      <li><label><input type="radio" name="q4" value="d"> Orders are too large to fit in DynamoDB's 400KB item size limit</label></li>
+    </ul>
+    <button class="btn" onclick="check('q4','b','Correct. The choice follows the workload pattern: price_cache is write-heavy, schema-less, ephemeral — DynamoDB excels here. Orders demand ACID guarantees (the atomic order+audit_event insert) and complex queries — PostgreSQL is the correct fit. Using one database for everything would mean compromising one workload.')">Check</button>
+    <div class="feedback" id="q4-fb"></div>
+  </div>
+</div>
+
+<!-- ─── STACK RECAP ─── -->
+<h2>The Full IDD Document Stack — Complete</h2>
+<p>You now have all five core documents for the Alpaca financial app portfolio dashboard feature. The stack is complete:</p>
+
+<table style="width:100%;border-collapse:collapse;font-size:0.88rem;font-family:'Helvetica Neue',sans-serif;margin:0.8rem 0 1.5rem;">
+  <thead><tr style="background:var(--accent);color:#fff;"><th style="padding:0.5rem 0.8rem;text-align:left;">Document</th><th style="padding:0.5rem 0.8rem;">Lesson</th><th style="padding:0.5rem 0.8rem;text-align:left;">Primary question answered</th></tr></thead>
+  <tbody>
+    <tr style="background:#f8f9fc;"><td style="padding:0.5rem 0.8rem;"><strong>Intent Document</strong></td><td style="padding:0.5rem 0.8rem;text-align:center;">1</td><td style="padding:0.5rem 0.8rem;">Why build this? What outcomes prove it works?</td></tr>
+    <tr><td style="padding:0.5rem 0.8rem;"><strong>Architecture Decision Records</strong></td><td style="padding:0.5rem 0.8rem;text-align:center;">2</td><td style="padding:0.5rem 0.8rem;">How did we resolve each major technical fork?</td></tr>
+    <tr style="background:#f8f9fc;"><td style="padding:0.5rem 0.8rem;"><strong>API Design Document (OpenAPI)</strong></td><td style="padding:0.5rem 0.8rem;text-align:center;">3</td><td style="padding:0.5rem 0.8rem;">What is the contract between frontend and backend?</td></tr>
+    <tr><td style="padding:0.5rem 0.8rem;"><strong>Security Intent Document</strong></td><td style="padding:0.5rem 0.8rem;text-align:center;">4</td><td style="padding:0.5rem 0.8rem;">What do we protect, from whom, with which controls?</td></tr>
+    <tr style="background:#f8f9fc;"><td style="padding:0.5rem 0.8rem;"><strong>Data Model Document</strong></td><td style="padding:0.5rem 0.8rem;text-align:center;">5 ✓</td><td style="padding:0.5rem 0.8rem;">What is persisted, in which store, with what precision?</td></tr>
+  </tbody>
+</table>
+
+<p>Together these five documents are the <strong>spec package</strong> for a feature — everything a developer (or an AI agent) needs to implement it without guessing. This is the complete IDD methodology applied to a real financial application.</p>
+
+<!-- ─── PRIMARY SOURCE ─── -->
+<div class="primary-source">
+  <strong>Recommended primary source for this lesson:</strong><br>
+  <a href="https://testdriven.io/blog/postgres-vs-dynamodb/">TestDriven.io — Postgres vs DynamoDB: Which Database to Choose</a> — an honest comparison with concrete use-case guidance. Read the "When to use PostgreSQL" and "When to use DynamoDB" sections. Takes ~10 minutes.<br><br>
+  <strong>Secondary:</strong> <a href="https://www.bytebase.com/blog/rds-vs-dynamodb/">Bytebase — RDS vs DynamoDB: A Complete Comparison</a> — covers ACID transactions, consistency models, and cost trade-offs with financial app examples.
+</div>
+
+<!-- ─── NEXT ─── -->
+<h2>What's Next</h2>
+<p>You've completed the five core IDD documents. <strong>Lesson 6</strong> will zoom out and show how to assemble the full project doc structure — how the files, folders, and naming conventions fit together so that an AI agent, a new team member, or a future-you can navigate from intent to implementation in one pass. You'll also see a sample <code>CLAUDE.md</code> that wires the doc stack to Claude Code as persistent agent context.</p>
+
+<div class="ask-me">
+  <strong>Ask your teacher anything.</strong> Want to see the full Aurora Serverless v2 CloudFormation snippet? Unsure about the DynamoDB single-table design? Want to discuss whether to add a <code>user_preferences</code> table? Your teacher is here.
+</div>
+
+<!-- ─── FOOTER ─── -->
+<div class="footer">
+  <p>References:</p>
+  <ol>
+    <li><a href="https://testdriven.io/blog/postgres-vs-dynamodb/">TestDriven.io — Postgres vs DynamoDB: Which Database to Choose</a></li>
+    <li><a href="https://www.bytebase.com/blog/rds-vs-dynamodb/">Bytebase — RDS vs DynamoDB: A Complete Comparison (2025)</a></li>
+    <li><a href="https://www.mindmeshacademy.com/blog/articles/dynamodb-vs-rds">Mindmesh Academy — DynamoDB vs RDS: A Practical Guide for Modern AWS Architectures</a></li>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html">AWS Financial Services Industry Lens</a></li>
+  </ol>
+  <p style="margin-top:1rem;">
+    <a href="0004-security-intent-document.html">← Lesson 4</a> &nbsp;·&nbsp;
+    <a href="../reference/data-model-template.html">Data Model Template</a> &nbsp;·&nbsp;
+    <a href="../reference/openapi-alpaca-financial-app.yaml">OpenAPI Spec</a> &nbsp;·&nbsp;
+    <a href="../reference/glossary.html">Glossary</a>
+  </p>
+</div>
+
+</div>
+<script>
+function check(qId,correct,explanation){
+  const sel=document.querySelector('input[name="'+qId+'"]:checked');
+  const fb=document.getElementById(qId+'-fb');
+  if(!sel){fb.textContent='Select an answer first.';fb.className='feedback wrong';fb.style.display='block';return;}
+  fb.textContent=sel.value===correct?'✓ '+explanation:'✗ Not quite. '+explanation;
+  fb.className='feedback '+(sel.value===correct?'correct':'wrong');
+  fb.style.display='block';
+}
+</script>
+</body>
+</html>

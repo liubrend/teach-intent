@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2 — Architecture Decision Records</title>
+<style>
+  :root {
+    --ink:     #1a1a1a;
+    --muted:   #5f6b7a;
+    --accent:  #1a4f8a;
+    --green:   #1a6e3c;
+    --amber:   #7a5200;
+    --red:     #8a1a1a;
+    --rule:    #d8dde4;
+    --bg:      #fafaf8;
+    --card:    #ffffff;
+    --code-bg: #f3f4f6;
+    --aws:     #ff9900;
+    --azure:   #0078d4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', serif;
+    font-size: 17px; line-height: 1.75;
+    color: var(--ink); background: var(--bg);
+  }
+  .page { max-width: 860px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+  .lesson-meta {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.5rem;
+  }
+  h1 { font-size: 2.1rem; font-weight: normal; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 0.4rem; }
+  .tagline { color: var(--muted); font-size: 1rem; font-style: italic; margin-bottom: 2.5rem;
+             border-bottom: 1px solid var(--rule); padding-bottom: 1.5rem; }
+
+  h2 { font-family: 'Helvetica Neue', sans-serif; font-size: 0.8rem; font-weight: 600;
+       text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 2.8rem 0 0.8rem; }
+  h3 { font-size: 1.1rem; font-weight: bold; margin: 1.8rem 0 0.4rem; }
+  p  { margin-bottom: 1rem; }
+  ul, ol { margin: 0 0 1rem 1.4rem; }
+  li { margin-bottom: 0.4rem; }
+  a  { color: var(--accent); }
+
+  .callout {
+    background: var(--card); border-left: 4px solid var(--accent);
+    padding: 1rem 1.2rem; margin: 1.5rem 0; font-size: 0.95rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout strong { color: var(--accent); }
+
+  .warn {
+    background: #fffbea; border-left: 4px solid #e6b800;
+    padding: 1rem 1.2rem; margin: 1.5rem 0; font-size: 0.93rem;
+    border-radius: 0 4px 4px 0;
+  }
+
+  pre {
+    background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: 1rem 1.2rem; overflow-x: auto;
+    font-family: 'Courier New', monospace; font-size: 0.84rem;
+    line-height: 1.6; margin: 0.8rem 0 1.5rem;
+  }
+  code { font-family: 'Courier New', monospace; font-size: 0.88em;
+         background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 3px; }
+
+  /* ADR display cards */
+  .adr-card {
+    background: var(--card); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 1.5rem 1.8rem; margin: 2rem 0;
+  }
+  .adr-header {
+    display: flex; align-items: baseline; gap: 0.8rem;
+    border-bottom: 1px solid var(--rule); padding-bottom: 0.8rem; margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .adr-num {
+    font-family: 'Courier New', monospace; font-size: 0.82rem;
+    color: var(--muted); font-weight: bold;
+  }
+  .adr-title { font-size: 1.05rem; font-weight: bold; flex: 1; }
+  .badge {
+    display: inline-block; font-family: 'Helvetica Neue', sans-serif;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; padding: 0.15rem 0.55rem; border-radius: 3px;
+  }
+  .accepted  { background: #d4edda; color: var(--green); }
+  .proposed  { background: #fff3cd; color: var(--amber); }
+
+  .adr-section-label {
+    font-family: 'Helvetica Neue', sans-serif; font-size: 0.72rem;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin: 1.2rem 0 0.3rem;
+  }
+  .adr-card p { margin-bottom: 0.6rem; font-size: 0.93rem; }
+  .adr-card ul { font-size: 0.93rem; }
+
+  /* Options comparison table */
+  .compare {
+    width: 100%; border-collapse: collapse; font-size: 0.88rem;
+    font-family: 'Helvetica Neue', sans-serif; margin: 0.8rem 0 1.2rem;
+  }
+  .compare th {
+    padding: 0.5rem 0.8rem; text-align: left;
+    border-bottom: 2px solid var(--rule); background: var(--bg);
+    font-weight: 600; color: var(--ink);
+  }
+  .compare th.aws-col  { color: var(--aws);   }
+  .compare th.azure-col { color: var(--azure); }
+  .compare td { padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .compare tr:last-child td { border-bottom: none; }
+  .compare tr:hover td { background: #f8f9fc; }
+  .pro  { color: var(--green); }
+  .con  { color: var(--red);   }
+
+  /* Consequence boxes */
+  .consequence-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 0.8rem 0 1.2rem;
+  }
+  @media (max-width: 600px) { .consequence-grid { grid-template-columns: 1fr; } }
+  .consequence-box {
+    border-radius: 6px; padding: 0.8rem 1rem; font-size: 0.88rem;
+  }
+  .consequence-box.positive { background: #d4edda; border: 1px solid #b8dfc4; }
+  .consequence-box.negative { background: #fff3cd; border: 1px solid #f0d060; }
+  .consequence-box strong { display: block; margin-bottom: 0.4rem; font-size: 0.78rem;
+    text-transform: uppercase; letter-spacing: 0.08em; }
+  .consequence-box ul { margin-left: 1rem; }
+
+  /* AI context callout */
+  .ai-context {
+    background: #f0f4ff; border: 1px solid #c2d0ef;
+    border-radius: 6px; padding: 1rem 1.2rem; margin: 1.5rem 0; font-size: 0.9rem;
+  }
+  .ai-context strong { color: var(--accent); }
+
+  /* Quiz */
+  .quiz { background: var(--card); border: 1px solid var(--rule);
+          border-radius: 8px; padding: 1.5rem; margin: 2.5rem 0; }
+  .quiz h2 { margin-top: 0; }
+  .quiz-q { font-weight: bold; margin-bottom: 1rem; }
+  .options { list-style: none; margin: 0 0 0.8rem; padding: 0; }
+  .options li { margin-bottom: 0.5rem; }
+  .options label {
+    display: flex; align-items: flex-start; gap: 0.6rem;
+    cursor: pointer; padding: 0.5rem 0.7rem; border-radius: 4px;
+    border: 1px solid var(--rule); background: var(--bg);
+    font-size: 0.93rem; transition: background 0.15s;
+  }
+  .options label:hover { background: #eef2ff; }
+  .options input[type=radio] { margin-top: 0.2rem; flex-shrink: 0; }
+  .btn { display: inline-block; background: var(--accent); color: #fff;
+         border: none; padding: 0.55rem 1.3rem; border-radius: 4px;
+         cursor: pointer; font-size: 0.9rem; font-family: 'Helvetica Neue', sans-serif; margin-top: 0.5rem; }
+  .btn:hover { background: #163e6e; }
+  .feedback { margin-top: 0.8rem; padding: 0.6rem 0.9rem; border-radius: 4px;
+              font-size: 0.9rem; display: none; }
+  .feedback.correct { background: #d4edda; color: var(--green); border: 1px solid #b8dfc4; }
+  .feedback.wrong   { background: #fde8e8; color: var(--red);   border: 1px solid #f3c5c5; }
+  .quiz-sep { border: none; border-top: 1px solid var(--rule); margin: 1.5rem 0; }
+
+  /* Exercise */
+  .exercise {
+    background: #f8f4ff; border: 1px solid #c8b8ef;
+    border-radius: 8px; padding: 1.4rem 1.6rem; margin: 2rem 0;
+  }
+  .exercise h3 { color: #4a1a8a; margin-top: 0; font-size: 1rem; }
+  .exercise ol { font-size: 0.93rem; }
+
+  .cite { font-size: 0.8rem; color: var(--muted); vertical-align: super; }
+  .cite a { color: var(--muted); }
+
+  .primary-source {
+    background: #f0f4ff; border: 1px solid #c2d0ef;
+    border-radius: 6px; padding: 1rem 1.2rem; margin: 2rem 0; font-size: 0.9rem;
+  }
+  .primary-source strong { color: var(--accent); }
+
+  .ask-me { background: #fffbea; border: 1px solid #f0d060;
+             border-radius: 6px; padding: 0.8rem 1rem; margin: 1rem 0; font-size: 0.88rem; }
+
+  .footer { margin-top: 3.5rem; padding-top: 1.5rem;
+            border-top: 1px solid var(--rule); font-size: 0.85rem; color: var(--muted); }
+  .footer ol { margin-left: 1.2rem; margin-top: 0.5rem; }
+  .footer li { margin-bottom: 0.3rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="lesson-meta">Lesson 2 of ? &nbsp;·&nbsp; Intent-Driven Development &nbsp;·&nbsp; Financial Web App Track</div>
+  <h1>Architecture Decision Records</h1>
+  <p class="tagline">The permanent record of every fork in the road — and the document your AI agent reads before touching your code.</p>
+
+  <!-- ─── WHY ─── -->
+  <h2>The Problem ADRs Solve</h2>
+
+  <p>Six months into a project, a new team member asks: <em>"Why are we using AWS Lambda instead of a container? And why WebSocket for prices instead of polling?"</em> No one remembers. The original decision-makers have moved on. The codebase reflects a choice nobody can justify.</p>
+
+  <p>Architecture Decision Records (ADRs) are the fix. They are short, structured documents — one per significant decision — that record <strong>what was decided, the options that were weighed, and why this option won</strong>.<a class="cite" href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"><sup>[1]</sup></a></p>
+
+  <div class="callout">
+    <strong>In IDD terms:</strong> ADRs are the Phase 2 artefact. The Intent Document says <em>what</em> to build; ADRs record the significant <em>how</em> decisions made while building it.
+  </div>
+
+  <div class="ai-context">
+    <strong>2026 Agentic Engineering note:</strong> ADRs are not just human memory. When you place them in <code>docs/adr/</code>, AI coding agents (Claude Code, AWS Kiro) read them as context before generating or modifying code. A well-written ADR prevents the agent from re-opening a decision you already resolved — it becomes a constraint the agent respects.
+  </div>
+
+  <!-- ─── ANATOMY ─── -->
+  <h2>Anatomy of an ADR</h2>
+
+  <p>The canonical format (Nygard 2011, evolved to MADR by 2024) has six sections:<a class="cite" href="https://adr.github.io/madr/"><sup>[2]</sup></a></p>
+
+  <ol>
+    <li><strong>Context</strong> — what situation forced this decision?</li>
+    <li><strong>Decision Drivers</strong> — the ranked criteria the decision must satisfy</li>
+    <li><strong>Options Considered</strong> — at least two, with pros/cons for each</li>
+    <li><strong>Decision</strong> — which option was chosen, and the specific reason it won</li>
+    <li><strong>Consequences</strong> — what gets better, what gets harder, what risks remain</li>
+    <li><strong>Review Trigger</strong> — the condition that would make you revisit this</li>
+  </ol>
+
+  <p>The full blank template is in <a href="../reference/adr-template.html">reference/adr-template.html</a>.</p>
+
+  <div class="warn">
+    <strong>Common mistake:</strong> Titling ADRs as a question ("Cloud Provider?") instead of the decision made ("Use AWS over Azure for the financial app backend"). The title should be readable as a statement — it's the answer, not the question.
+  </div>
+
+  <!-- ─── WORKED ADR 1 ─── -->
+  <h2>Worked Example — ADR-001: Cloud Provider</h2>
+  <p>The first significant fork for your Alpaca financial app: AWS vs Azure for the backend. Here is a full ADR for it.</p>
+
+  <div class="adr-card">
+    <div class="adr-header">
+      <span class="adr-num">ADR-001</span>
+      <span class="adr-title">Use AWS as the Primary Cloud Provider for the Financial App Backend</span>
+      <span class="badge accepted">Accepted</span>
+    </div>
+
+    <div class="adr-section-label">Context</div>
+    <p>We are building a financial web application that interfaces with the Alpaca brokerage API to display real-time portfolio data, manage orders, and stream market prices. The backend must handle market-hours bursts (9:30am–4:00pm ET), API key secret management, and low-latency data delivery to a React frontend. We must choose a primary cloud provider before committing to infrastructure-as-code tooling and service selections.</p>
+
+    <div class="adr-section-label">Decision Drivers</div>
+    <ul>
+      <li>Financial services compliance and security controls (audit trails, encryption, IAM)</li>
+      <li>Serverless burst capacity during market hours without idle cost</li>
+      <li>Quality of financial services–specific documentation and reference architectures</li>
+      <li>Integration ecosystem for market data, secrets management, and event streaming</li>
+      <li>Team familiarity and available learning resources</li>
+    </ul>
+
+    <div class="adr-section-label">Options Considered</div>
+    <table class="compare">
+      <thead>
+        <tr>
+          <th>Criterion</th>
+          <th class="aws-col">AWS</th>
+          <th class="azure-col">Azure</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Financial services lens</td>
+          <td class="pro">✓ Dedicated FSI Well-Architected Lens with prescriptive controls</td>
+          <td>Generic compliance tooling (Azure Policy); less fintech-specific</td>
+        </tr>
+        <tr>
+          <td>Serverless burst</td>
+          <td class="pro">✓ Lambda + API Gateway; proven at market-hours scale</td>
+          <td>Azure Functions comparable; slightly higher cold-start latency</td>
+        </tr>
+        <tr>
+          <td>Secrets management</td>
+          <td class="pro">✓ Secrets Manager with automatic rotation; fine-grained IAM</td>
+          <td>Azure Key Vault strong, but IAM model (Entra ID) more complex to configure</td>
+        </tr>
+        <tr>
+          <td>Real-time streaming</td>
+          <td class="pro">✓ Kinesis Data Streams for market data; API Gateway WebSocket</td>
+          <td>Azure Event Hubs comparable; fewer native WebSocket API options</td>
+        </tr>
+        <tr>
+          <td>Alpaca community fit</td>
+          <td class="pro">✓ Most Alpaca community examples and repos target AWS</td>
+          <td class="con">Very few Alpaca + Azure examples found</td>
+        </tr>
+        <tr>
+          <td>Cost model</td>
+          <td>Pay-per-invocation Lambda; S3 + CloudFront for static assets</td>
+          <td>Comparable serverless pricing; Azure CDN slightly cheaper for static assets</td>
+        </tr>
+        <tr>
+          <td>IaC tooling</td>
+          <td>CDK (TypeScript/Python), CloudFormation, Terraform</td>
+          <td>Bicep, ARM templates, Terraform</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="adr-section-label">Decision</div>
+    <p><strong>We choose AWS.</strong></p>
+    <p>The AWS Financial Services Industry Lens provides prescriptive, auditable security controls that directly address the compliance requirements of a financial application without requiring us to assemble them from scratch. The Alpaca community's concentration on AWS reduces integration friction. Lambda + API Gateway WebSocket are proven for market-hours burst patterns, and Secrets Manager's IAM integration is well-suited to securing Alpaca API keys.</p>
+    <p>We consciously accept that Azure's Entra ID and Teams integration ecosystem is stronger for enterprise identity — this is not a requirement for our current scope (single-user or small-team trading dashboard).</p>
+
+    <div class="adr-section-label">Consequences</div>
+    <div class="consequence-grid">
+      <div class="consequence-box positive">
+        <strong>Positive</strong>
+        <ul>
+          <li>FSI Lens gives us a pre-built security checklist</li>
+          <li>Lambda scales to zero outside market hours — low idle cost</li>
+          <li>Secrets Manager auto-rotates Alpaca API keys</li>
+          <li>Large pool of AWS + fintech community knowledge</li>
+        </ul>
+      </div>
+      <div class="consequence-box negative">
+        <strong>Trade-offs Accepted</strong>
+        <ul>
+          <li>AWS-specific IaC means migration cost if we ever switch providers</li>
+          <li>CDK learning curve if team is new to it</li>
+          <li>Azure B2C/Entra not available; must use Cognito for auth</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="adr-section-label">Risks</div>
+    <ul>
+      <li>Lambda cold starts during first market-hours request could spike latency. Mitigation: provisioned concurrency for the portfolio endpoint.</li>
+      <li>AWS service quotas may throttle during extreme market events. Mitigation: request quota increases before go-live.</li>
+    </ul>
+
+    <div class="adr-section-label">Review Trigger</div>
+    <p>Revisit if: (a) monthly AWS bill exceeds $200 for the current feature set, (b) Alpaca publishes an official Azure SDK or reference architecture, or (c) enterprise identity requirements (SSO, Entra) become a feature request.</p>
+  </div>
+
+  <!-- ─── WORKED ADR 2 ─── -->
+  <h2>Worked Example — ADR-002: Market Data Delivery</h2>
+  <p>A second common fork: how should live price data reach the frontend? This one is more technical but follows exactly the same structure.</p>
+
+  <div class="adr-card">
+    <div class="adr-header">
+      <span class="adr-num">ADR-002</span>
+      <span class="adr-title">Use Alpaca WebSocket Stream over REST Polling for Live Market Prices</span>
+      <span class="badge accepted">Accepted</span>
+    </div>
+
+    <div class="adr-section-label">Context</div>
+    <p>The portfolio dashboard's Intent Document requires portfolio total value to update within 500ms of a price tick. We must choose how to deliver live price data from the Alpaca API to our backend and then to the frontend.</p>
+
+    <div class="adr-section-label">Decision Drivers</div>
+    <ul>
+      <li>Update latency ≤ 500ms (from Intent success criterion)</li>
+      <li>Cost efficiency — minimise API calls during market hours</li>
+      <li>Connection reliability — handle Alpaca disconnects gracefully</li>
+    </ul>
+
+    <div class="adr-section-label">Options Considered</div>
+    <table class="compare">
+      <thead>
+        <tr><th>Criterion</th><th>Alpaca WebSocket</th><th>REST Polling (every 1s)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Latency</td>
+          <td class="pro">✓ Push on each tick; sub-100ms typical</td>
+          <td class="con">≤ 1s lag inherent to poll interval</td>
+        </tr>
+        <tr>
+          <td>API call cost</td>
+          <td class="pro">✓ One persistent connection per session</td>
+          <td class="con">~23,400 calls/day per symbol at 1s interval</td>
+        </tr>
+        <tr>
+          <td>Implementation complexity</td>
+          <td class="con">Requires WebSocket reconnect logic + Lambda → API GW WS bridge</td>
+          <td class="pro">✓ Simple REST call in a scheduler</td>
+        </tr>
+        <tr>
+          <td>Alpaca rate limits</td>
+          <td class="pro">✓ Not subject to REST rate limits</td>
+          <td class="con">REST has 200 req/min free tier limit</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="adr-section-label">Decision</div>
+    <p><strong>We choose Alpaca WebSocket.</strong> The 500ms latency requirement from the Intent Document cannot be reliably met with REST polling at any reasonable interval. WebSocket also eliminates API rate limit risk during high-volatility periods when polling would surge. The reconnect complexity is a one-time implementation cost.</p>
+
+    <div class="adr-section-label">Consequences</div>
+    <div class="consequence-grid">
+      <div class="consequence-box positive">
+        <strong>Positive</strong>
+        <ul>
+          <li>Meets the 500ms latency criterion from ADR-001's Intent Doc</li>
+          <li>No rate limit exposure during volatile markets</li>
+          <li>Backend can fan-out to multiple clients from one connection</li>
+        </ul>
+      </div>
+      <div class="consequence-box negative">
+        <strong>Trade-offs Accepted</strong>
+        <ul>
+          <li>Must implement reconnect + heartbeat logic</li>
+          <li>API Gateway WebSocket adds $0.25/million connection-minutes cost</li>
+          <li>Local dev needs a WebSocket mock or live Alpaca paper account</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="adr-section-label">Review Trigger</div>
+    <p>Revisit if Alpaca releases a server-sent events (SSE) stream, which would simplify the Lambda integration while preserving push semantics.</p>
+  </div>
+
+  <!-- ─── KEY INSIGHT ─── -->
+  <h2>What Good ADRs Do That Bad Ones Don't</h2>
+
+  <ol>
+    <li><strong>Name the trade-off explicitly.</strong> "We accept higher implementation complexity in exchange for meeting the latency requirement." If you don't name what you're giving up, the ADR isn't honest.</li>
+    <li><strong>Anchor to a decision driver or Intent criterion.</strong> ADR-002 references the 500ms criterion from the Intent Document. This traceability is what makes the whole document stack coherent.</li>
+    <li><strong>Set a review trigger.</strong> Decisions aren't permanent. Naming the condition that would reopen the question prevents both premature re-litigation and indefinite stagnation.</li>
+    <li><strong>One decision, one ADR.</strong> Bundling "cloud provider + auth + database" into one record makes it unrevisionable. Each fork gets its own file.</li>
+  </ol>
+
+  <!-- ─── WHERE TO STORE ─── -->
+  <h2>Where ADRs Live in Your Project</h2>
+
+  <pre>
+v25-intent/
+  docs/
+    adr/
+      ADR-001-cloud-provider-selection.md
+      ADR-002-market-data-delivery-mechanism.md
+      ADR-003-authentication-strategy.md        ← next to write
+      ADR-004-database-choice.md                ← next to write
+  lessons/
+  reference/
+  MISSION.md</pre>
+
+  <p>Plain Markdown in <code>docs/adr/</code> is the standard. They live in your repo, are version-controlled, and appear in pull request diffs when updated.<a class="cite" href="https://github.com/github/spec-kit/blob/main/spec-driven.md"><sup>[3]</sup></a></p>
+
+  <div class="ai-context">
+    <strong>Agentic tip:</strong> Add a line to your <code>CLAUDE.md</code> (or agent context file): <em>"Read docs/adr/ before proposing any architectural change."</em> This one instruction makes Claude Code, Cursor, and AWS Kiro respect your settled decisions instead of suggesting you re-architect something you already decided.
+  </div>
+
+  <!-- ─── QUIZ ─── -->
+  <div class="quiz">
+    <h2>Check Your Understanding</h2>
+    <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1.2rem;">Answer from memory before looking back.</p>
+
+    <div id="q1">
+      <p class="quiz-q">1. What is wrong with titling an ADR "Database Choice"?</p>
+      <ul class="options">
+        <li><label><input type="radio" name="q1" value="a"> It is too short — ADR titles must be at least 10 words</label></li>
+        <li><label><input type="radio" name="q1" value="b"> It states the question, not the decision — the title should be the answer (e.g., "Use PostgreSQL over DynamoDB")</label></li>
+        <li><label><input type="radio" name="q1" value="c"> Database decisions don't need ADRs — only cloud and auth decisions do</label></li>
+        <li><label><input type="radio" name="q1" value="d"> It is fine — the decision is recorded in the body anyway</label></li>
+      </ul>
+      <button class="btn" onclick="check('q1','b','Correct. The title is the answer, not the question. It should be readable as a statement: \"Use PostgreSQL over DynamoDB for position storage.\" This makes the ADR index scannable at a glance.')">Check</button>
+      <div class="feedback" id="q1-fb"></div>
+    </div>
+
+    <hr class="quiz-sep">
+
+    <div id="q2">
+      <p class="quiz-q">2. ADR-002 chose Alpaca WebSocket over REST polling. What was the specific Intent Document criterion that drove this decision?</p>
+      <ul class="options">
+        <li><label><input type="radio" name="q2" value="a"> Dashboard loads current positions within 2 seconds of page open</label></li>
+        <li><label><input type="radio" name="q2" value="b"> P&amp;L column shows unrealised gain/loss per position, colour-coded</label></li>
+        <li><label><input type="radio" name="q2" value="c"> Portfolio total value updates within 500ms of a price tick</label></li>
+        <li><label><input type="radio" name="q2" value="d"> Works during market hours (9:30am–4:00pm ET, NYSE calendar)</label></li>
+      </ul>
+      <button class="btn" onclick="check('q2','c','Correct. The 500ms criterion from the Intent Document directly ruled out REST polling, which has inherent ≥1s lag at any reasonable interval. This is the IDD document stack in action — intent criteria drive architectural decisions.')">Check</button>
+      <div class="feedback" id="q2-fb"></div>
+    </div>
+
+    <hr class="quiz-sep">
+
+    <div id="q3">
+      <p class="quiz-q">3. What is the purpose of the "Review Trigger" section in an ADR?</p>
+      <ul class="options">
+        <li><label><input type="radio" name="q3" value="a"> To schedule a mandatory annual review of all architecture decisions</label></li>
+        <li><label><input type="radio" name="q3" value="b"> To name the specific condition that would make the team reopen this decision — preventing both premature re-litigation and indefinite stagnation</label></li>
+        <li><label><input type="radio" name="q3" value="c"> To list the engineers who must approve any future changes to the system</label></li>
+        <li><label><input type="radio" name="q3" value="d"> To document what tests must pass before the decision is considered implemented</label></li>
+      </ul>
+      <button class="btn" onclick="check('q3','b','Correct. Without a review trigger, teams either endlessly re-debate settled decisions or never revisit ones that have become outdated. The trigger (\"if AWS bill exceeds $200\" or \"if Alpaca releases SSE\") is precise and event-driven.')">Check</button>
+      <div class="feedback" id="q3-fb"></div>
+    </div>
+
+    <hr class="quiz-sep">
+
+    <div id="q4">
+      <p class="quiz-q">4. You are writing your next ADR: "Authentication Strategy." Which is the better title?</p>
+      <ul class="options">
+        <li><label><input type="radio" name="q4" value="a"> ADR-003: Authentication Strategy for the Financial App</label></li>
+        <li><label><input type="radio" name="q4" value="b"> ADR-003: How Should We Handle User Authentication?</label></li>
+        <li><label><input type="radio" name="q4" value="c"> ADR-003: Use AWS Cognito with JWT over a Custom Auth Service</label></li>
+        <li><label><input type="radio" name="q4" value="d"> ADR-003: Authentication — Decision Required</label></li>
+      </ul>
+      <button class="btn" onclick="check('q4','c','Correct. Option C states the decision: what was chosen (Cognito + JWT) and what was rejected (custom auth service). A new team member reading the index immediately knows the outcome without opening the file.')">Check</button>
+      <div class="feedback" id="q4-fb"></div>
+    </div>
+  </div>
+
+  <!-- ─── EXERCISE ─── -->
+  <div class="exercise">
+    <h3>Hands-On: Write ADR-003</h3>
+    <p style="font-size:0.93rem; margin-bottom:0.8rem;">Use the template at <a href="../reference/adr-template.html">reference/adr-template.html</a> and write <code>docs/adr/ADR-003-authentication-strategy.md</code> for the Alpaca financial app. Consider:</p>
+    <ol>
+      <li>Create <code>docs/adr/</code> in this workspace</li>
+      <li>Copy the blank template from the reference doc</li>
+      <li>Options to weigh: AWS Cognito vs Auth0 vs self-hosted JWT service</li>
+      <li>Decision drivers: security, cost, operational burden, compliance audit trail</li>
+      <li>Remember to anchor at least one driver back to the Intent Document's constraints</li>
+    </ol>
+    <p style="font-size:0.88rem; margin-top:0.8rem; color:var(--muted);">Bring your draft ADR back and your teacher will review it with you.</p>
+  </div>
+
+  <!-- ─── PRIMARY SOURCE ─── -->
+  <div class="primary-source">
+    <strong>Recommended primary source for this lesson:</strong><br>
+    <a href="https://adr.github.io/madr/">MADR — Markdown Architectural Decision Records</a> — the current canonical ADR specification (GitHub). Read the template section and the "when to use" guidance. Takes ~10 minutes.<br><br>
+    <strong>Secondary:</strong> <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">Michael Nygard's original ADR post (2011)</a> — short, worth reading to understand the origin of the format.
+  </div>
+
+  <!-- ─── NEXT ─── -->
+  <h2>What's Next</h2>
+  <p><strong>Lesson 3</strong> covers <strong>API Design Documents</strong> — writing the OpenAPI spec for your portfolio and orders endpoints before writing a single line of backend code. This is where IDD meets the "spec-first" evolution from the 2026 Agentic Engineering stack: a machine-readable spec that both tests and AI agents can work against.</p>
+
+  <div class="ask-me">
+    <strong>Ask your teacher anything.</strong> Want feedback on an ADR you've drafted? Unsure how to weigh two options? Not sure which decisions need an ADR vs which are too small? Your teacher is here.
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <div class="footer">
+    <p>References:</p>
+    <ol>
+      <li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">Michael Nygard — Documenting Architecture Decisions (2011)</a></li>
+      <li><a href="https://adr.github.io/madr/">MADR — Markdown Architectural Decision Records (adr.github.io)</a></li>
+      <li><a href="https://github.com/github/spec-kit/blob/main/spec-driven.md">GitHub Spec-Kit — spec-driven.md</a></li>
+      <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html">AWS Financial Services Industry Lens</a></li>
+    </ol>
+    <p style="margin-top:1rem;">
+      <a href="0001-idd-overview.html">← Lesson 1</a> &nbsp;·&nbsp;
+      <a href="../reference/adr-template.html">ADR Template</a> &nbsp;·&nbsp;
+      <a href="../reference/glossary.html">Glossary</a>
+    </p>
+  </div>
+
+</div>
+<script>
+function check(qId, correct, explanation) {
+  const sel = document.querySelector('input[name="' + qId + '"]:checked');
+  const fb  = document.getElementById(qId + '-fb');
+  if (!sel) { fb.textContent = 'Select an answer first.'; fb.className = 'feedback wrong'; fb.style.display = 'block'; return; }
+  fb.textContent = sel.value === correct ? '✓ ' + explanation : '✗ Not quite. ' + explanation;
+  fb.className   = 'feedback ' + (sel.value === correct ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+}
+</script>
+</body>
+</html>

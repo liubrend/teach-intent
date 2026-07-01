@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4 — Security Intent Document</title>
+<style>
+  :root {
+    --ink:     #1a1a1a;
+    --muted:   #5f6b7a;
+    --accent:  #1a4f8a;
+    --green:   #1a6e3c;
+    --amber:   #7a5200;
+    --red:     #8a1a1a;
+    --rule:    #d8dde4;
+    --bg:      #fafaf8;
+    --card:    #ffffff;
+    --code-bg: #f3f4f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:17px;line-height:1.75;color:var(--ink);background:var(--bg);}
+  .page{max-width:900px;margin:0 auto;padding:3rem 2rem 6rem;}
+
+  .lesson-meta{font-family:'Helvetica Neue',sans-serif;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.5rem;}
+  h1{font-size:2.1rem;font-weight:normal;letter-spacing:-0.02em;line-height:1.25;margin-bottom:0.4rem;}
+  .tagline{color:var(--muted);font-size:1rem;font-style:italic;margin-bottom:2.5rem;border-bottom:1px solid var(--rule);padding-bottom:1.5rem;}
+  h2{font-family:'Helvetica Neue',sans-serif;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin:2.8rem 0 0.8rem;}
+  h3{font-size:1.1rem;font-weight:bold;margin:1.8rem 0 0.4rem;}
+  p{margin-bottom:1rem;}
+  ul,ol{margin:0 0 1rem 1.4rem;}
+  li{margin-bottom:0.4rem;}
+  a{color:var(--accent);}
+
+  .callout{background:var(--card);border-left:4px solid var(--accent);padding:1rem 1.2rem;margin:1.5rem 0;font-size:0.95rem;border-radius:0 4px 4px 0;}
+  .callout strong{color:var(--accent);}
+  .warn{background:#fffbea;border-left:4px solid #e6b800;padding:1rem 1.2rem;margin:1.5rem 0;font-size:0.93rem;border-radius:0 4px 4px 0;}
+  .ai-context{background:#f0f4ff;border:1px solid #c2d0ef;border-radius:6px;padding:1rem 1.2rem;margin:1.5rem 0;font-size:0.9rem;}
+  .ai-context strong{color:var(--accent);}
+
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.2rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.6;margin:0.8rem 0 1.5rem;}
+  code{font-family:'Courier New',monospace;font-size:0.88em;background:var(--code-bg);padding:0.1em 0.3em;border-radius:3px;}
+
+  /* STRIDE grid */
+  .stride-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.7rem;margin:1rem 0 1.5rem;}
+  @media(max-width:640px){.stride-grid{grid-template-columns:1fr 1fr;}}
+  .stride-box{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:0.9rem 1rem;}
+  .stride-letter{font-family:'Courier New',monospace;font-size:1.5rem;font-weight:bold;color:var(--accent);line-height:1;}
+  .stride-name{font-weight:bold;font-size:0.88rem;margin:0.2rem 0;}
+  .stride-def{font-size:0.82rem;color:var(--muted);}
+  .stride-example{font-size:0.8rem;color:var(--ink);margin-top:0.4rem;font-style:italic;}
+
+  /* Trust boundary diagram */
+  .boundary-flow{display:flex;align-items:center;justify-content:flex-start;gap:0;margin:1.2rem 0 1.5rem;overflow-x:auto;padding-bottom:0.3rem;}
+  .boundary-node{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:0.6rem 0.9rem;font-size:0.82rem;font-family:'Helvetica Neue',sans-serif;white-space:nowrap;text-align:center;}
+  .boundary-node .label{font-weight:600;color:var(--ink);}
+  .boundary-node .sublabel{font-size:0.72rem;color:var(--muted);}
+  .boundary-arrow{padding:0 0.3rem;color:var(--muted);font-size:1rem;white-space:nowrap;}
+  .boundary-line{display:flex;flex-direction:column;align-items:center;gap:0.2rem;}
+  .boundary-line .arrow-label{font-size:0.68rem;color:var(--red);font-family:'Helvetica Neue',sans-serif;white-space:nowrap;}
+
+  /* STRIDE table */
+  .stride-table{width:100%;border-collapse:collapse;font-size:0.83rem;font-family:'Helvetica Neue',sans-serif;margin:0.8rem 0 1.5rem;}
+  .stride-table th{padding:0.45rem 0.7rem;text-align:left;background:var(--bg);border-bottom:2px solid var(--rule);font-weight:600;font-size:0.78rem;}
+  .stride-table td{padding:0.45rem 0.7rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+  .stride-table tr:last-child td{border-bottom:none;}
+  .risk-critical{background:#fde8e8;color:var(--red);font-weight:700;font-size:0.72rem;padding:0.15rem 0.4rem;border-radius:3px;white-space:nowrap;}
+  .risk-high    {background:#fff3cd;color:var(--amber);font-weight:700;font-size:0.72rem;padding:0.15rem 0.4rem;border-radius:3px;white-space:nowrap;}
+  .risk-medium  {background:#d4edda;color:var(--green);font-weight:700;font-size:0.72rem;padding:0.15rem 0.4rem;border-radius:3px;white-space:nowrap;}
+  .stride-cat{font-family:'Courier New',monospace;font-size:0.78rem;font-weight:bold;color:var(--accent);}
+
+  /* Controls table */
+  .controls-table{width:100%;border-collapse:collapse;font-size:0.84rem;font-family:'Helvetica Neue',sans-serif;margin:0.8rem 0 1.5rem;}
+  .controls-table th{padding:0.5rem 0.8rem;text-align:left;background:var(--accent);color:#fff;font-size:0.78rem;}
+  .controls-table td{padding:0.5rem 0.8rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+  .controls-table tr:last-child td{border-bottom:none;}
+  .controls-table tr:nth-child(even) td{background:#f8f9fc;}
+  .aws-service{font-weight:600;color:var(--accent);}
+  .stride-tag{display:inline-block;background:#e8f0fe;color:var(--accent);font-size:0.7rem;font-family:'Courier New',monospace;padding:0.1rem 0.35rem;border-radius:3px;margin:0.1rem;}
+
+  /* FSI lens callout */
+  .fsi-box{background:var(--card);border:2px solid var(--accent);border-radius:8px;padding:1.2rem 1.4rem;margin:1.5rem 0;}
+  .fsi-box h3{margin-top:0;color:var(--accent);}
+  .fsi-box ul{font-size:0.9rem;}
+
+  /* Quiz */
+  .quiz{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:2.5rem 0;}
+  .quiz h2{margin-top:0;}
+  .quiz-q{font-weight:bold;margin-bottom:1rem;font-size:0.97rem;}
+  .options{list-style:none;margin:0 0 0.8rem;padding:0;}
+  .options li{margin-bottom:0.5rem;}
+  .options label{display:flex;align-items:flex-start;gap:0.6rem;cursor:pointer;padding:0.5rem 0.7rem;border-radius:4px;border:1px solid var(--rule);background:var(--bg);font-size:0.92rem;transition:background 0.15s;}
+  .options label:hover{background:#eef2ff;}
+  .options input[type=radio]{margin-top:0.25rem;flex-shrink:0;}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;padding:0.55rem 1.3rem;border-radius:4px;cursor:pointer;font-size:0.9rem;font-family:'Helvetica Neue',sans-serif;margin-top:0.5rem;}
+  .btn:hover{background:#163e6e;}
+  .feedback{margin-top:0.8rem;padding:0.6rem 0.9rem;border-radius:4px;font-size:0.9rem;display:none;}
+  .feedback.correct{background:#d4edda;color:var(--green);border:1px solid #b8dfc4;}
+  .feedback.wrong  {background:#fde8e8;color:var(--red);  border:1px solid #f3c5c5;}
+  .quiz-sep{border:none;border-top:1px solid var(--rule);margin:1.5rem 0;}
+
+  .primary-source{background:#f0f4ff;border:1px solid #c2d0ef;border-radius:6px;padding:1rem 1.2rem;margin:2rem 0;font-size:0.9rem;}
+  .primary-source strong{color:var(--accent);}
+  .ask-me{background:#fffbea;border:1px solid #f0d060;border-radius:6px;padding:0.8rem 1rem;margin:1rem 0;font-size:0.88rem;}
+  .cite{font-size:0.8rem;color:var(--muted);vertical-align:super;}
+  .cite a{color:var(--muted);}
+  .footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--rule);font-size:0.85rem;color:var(--muted);}
+  .footer ol{margin-left:1.2rem;margin-top:0.5rem;}
+  .footer li{margin-bottom:0.3rem;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="lesson-meta">Lesson 4 of ? &nbsp;·&nbsp; Intent-Driven Development &nbsp;·&nbsp; Financial Web App Track</div>
+<h1>Security Intent Document</h1>
+<p class="tagline">The threat model and control map you write before touching auth code — grounded in the AWS Financial Services Industry Lens.</p>
+
+<!-- ─── WHY ─── -->
+<h2>Why Security Gets Its Own Intent Document</h2>
+
+<p>Most teams think about security reactively — after the architecture is decided, after the API is built, after the first security review flags something. For financial applications this is dangerous: fixing a missing audit trail or an over-permissioned Lambda after the fact is ten times harder than designing it in from the start.</p>
+
+<p>The Security Intent Document captures your security posture as intent — <em>before</em> implementation. It answers three questions: <strong>what are we protecting, from whom, and with which controls?</strong> The AWS Financial Services Industry Lens gives us the checklist; STRIDE gives us the thinking framework.<a class="cite" href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html"><sup>[1]</sup></a></p>
+
+<div class="callout">
+  <strong>In the IDD stack:</strong> Intent Doc → ADRs → API Spec → <strong>Security Intent</strong>. Each document has been informed by the previous ones. Our security controls here reference ADR-001 (AWS), ADR-002 (WebSocket), and the API Spec's Bearer JWT scheme directly.
+</div>
+
+<!-- ─── STRIDE ─── -->
+<h2>The STRIDE Framework — Six Threat Categories</h2>
+
+<p>STRIDE (Microsoft, late 1990s — still the dominant threat modelling framework in 2026) gives you six questions to ask at every point where data crosses a trust boundary.<a class="cite" href="https://www.practical-devsecops.com/what-is-stride-threat-model/"><sup>[2]</sup></a> You don't need to be a security engineer to use it — you need to be systematic.</p>
+
+<div class="stride-grid">
+  <div class="stride-box">
+    <div class="stride-letter">S</div>
+    <div class="stride-name">Spoofing</div>
+    <div class="stride-def">Impersonating another user or service</div>
+    <div class="stride-example">Attacker uses a stolen JWT to act as another user's account</div>
+  </div>
+  <div class="stride-box">
+    <div class="stride-letter">T</div>
+    <div class="stride-name">Tampering</div>
+    <div class="stride-def">Modifying data in transit or at rest</div>
+    <div class="stride-example">Man-in-the-middle alters an order payload before it reaches Alpaca</div>
+  </div>
+  <div class="stride-box">
+    <div class="stride-letter">R</div>
+    <div class="stride-name">Repudiation</div>
+    <div class="stride-def">Denying an action occurred with no way to prove it did</div>
+    <div class="stride-example">User disputes placing an order; no audit log to confirm it</div>
+  </div>
+  <div class="stride-box">
+    <div class="stride-letter">I</div>
+    <div class="stride-name">Information Disclosure</div>
+    <div class="stride-def">Exposing data to unauthorised parties</div>
+    <div class="stride-example">Alpaca API key logged in CloudWatch; extracted by attacker</div>
+  </div>
+  <div class="stride-box">
+    <div class="stride-letter">D</div>
+    <div class="stride-name">Denial of Service</div>
+    <div class="stride-def">Making the system unavailable to legitimate users</div>
+    <div class="stride-example">Bot floods POST /orders during market open, exhausting Lambda concurrency</div>
+  </div>
+  <div class="stride-box">
+    <div class="stride-letter">E</div>
+    <div class="stride-name">Elevation of Privilege</div>
+    <div class="stride-def">Gaining permissions beyond what was granted</div>
+    <div class="stride-example">Lambda role with wildcard IAM policy used to access unrelated S3 buckets</div>
+  </div>
+</div>
+
+<p>You apply STRIDE to each <strong>trust boundary</strong> — every line data crosses from one component to another. The boundary is where attacks live.</p>
+
+<!-- ─── TRUST BOUNDARIES ─── -->
+<h2>Trust Boundaries — The Alpaca Financial App</h2>
+
+<p>Our architecture (per ADR-001: AWS) has four boundaries the data crosses from browser to Alpaca:</p>
+
+<div class="boundary-flow">
+  <div class="boundary-node"><div class="label">Browser</div><div class="sublabel">React SPA</div></div>
+  <div class="boundary-line">
+    <div class="arrow-label">① public internet</div>
+    <div class="boundary-arrow">─────→</div>
+  </div>
+  <div class="boundary-node"><div class="label">API Gateway</div><div class="sublabel">HTTPS + WAF</div></div>
+  <div class="boundary-line">
+    <div class="arrow-label">② VPC / IAM</div>
+    <div class="boundary-arrow">─────→</div>
+  </div>
+  <div class="boundary-node"><div class="label">Lambda</div><div class="sublabel">execution role</div></div>
+  <div class="boundary-line">
+    <div class="arrow-label">③ HTTPS + secret</div>
+    <div class="boundary-arrow">─────→</div>
+  </div>
+  <div class="boundary-node"><div class="label">Alpaca API</div><div class="sublabel">external</div></div>
+</div>
+
+<p>There's also a fourth boundary: Lambda ↔ Secrets Manager (④), where the API key is retrieved. Each numbered boundary gets its own STRIDE analysis below.</p>
+
+<!-- ─── WORKED SECURITY INTENT ─── -->
+<h2>Worked Security Intent Document — Alpaca Financial App</h2>
+
+<div style="background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem 1.8rem;margin:1.5rem 0;">
+
+  <div style="display:flex;align-items:baseline;gap:0.8rem;border-bottom:1px solid var(--rule);padding-bottom:0.8rem;margin-bottom:1.2rem;flex-wrap:wrap;">
+    <span style="font-family:'Courier New',monospace;font-size:0.82rem;color:var(--muted);font-weight:bold;">SECURITY-INTENT-001</span>
+    <span style="font-size:1.05rem;font-weight:bold;flex:1;">Alpaca Financial Dashboard — Security Intent</span>
+    <span style="background:#d4edda;color:var(--green);font-family:'Helvetica Neue',sans-serif;font-size:0.7rem;font-weight:700;text-transform:uppercase;padding:0.15rem 0.55rem;border-radius:3px;">Accepted</span>
+  </div>
+
+  <div style="font-family:'Helvetica Neue',sans-serif;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.3rem;">Assets — What We Protect</div>
+  <table class="stride-table" style="margin-bottom:1.2rem;">
+    <thead><tr><th>Asset</th><th>Sensitivity</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td><code>ALPACA_API_KEY</code> + <code>ALPACA_SECRET_KEY</code></td><td><span class="risk-critical">Critical</span></td><td>Direct brokerage access; leak = attacker can place trades as the user</td></tr>
+      <tr><td>User JWT (Cognito token)</td><td><span class="risk-high">High</span></td><td>Controls access to all portfolio and order data</td></tr>
+      <tr><td>Portfolio / position data</td><td><span class="risk-high">High</span></td><td>Financially sensitive; regulated in many jurisdictions</td></tr>
+      <tr><td>Order history + audit trail</td><td><span class="risk-high">High</span></td><td>Repudiation control; potential regulatory evidence</td></tr>
+      <tr><td>Lambda environment variables</td><td><span class="risk-medium">Medium</span></td><td>Must not contain secrets — use Secrets Manager instead</td></tr>
+    </tbody>
+  </table>
+
+  <div style="font-family:'Helvetica Neue',sans-serif;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.3rem;">STRIDE Analysis by Trust Boundary</div>
+  <table class="stride-table">
+    <thead>
+      <tr>
+        <th>Boundary</th>
+        <th>Category</th>
+        <th>Threat</th>
+        <th>Risk</th>
+        <th>Control</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>① Internet → API GW</td>
+        <td><span class="stride-cat">S</span></td>
+        <td>Attacker uses stolen/forged JWT to access another user's portfolio</td>
+        <td><span class="risk-critical">Critical</span></td>
+        <td>API GW validates Cognito JWT signature on every request; short token lifetime (1h)</td>
+      </tr>
+      <tr>
+        <td>① Internet → API GW</td>
+        <td><span class="stride-cat">D</span></td>
+        <td>Bot flood during market open exhausts Lambda concurrency</td>
+        <td><span class="risk-high">High</span></td>
+        <td>API GW rate limiting (1000 req/s burst); AWS WAF rate-based rule per IP</td>
+      </tr>
+      <tr>
+        <td>① Internet → API GW</td>
+        <td><span class="stride-cat">T</span></td>
+        <td>MITM intercepts and modifies order payload in transit</td>
+        <td><span class="risk-critical">Critical</span></td>
+        <td>TLS 1.3 enforced; HTTP → HTTPS redirect at CloudFront; HSTS header</td>
+      </tr>
+      <tr>
+        <td>② API GW → Lambda</td>
+        <td><span class="stride-cat">E</span></td>
+        <td>Lambda role has wildcard IAM policy; compromised function accesses all AWS resources</td>
+        <td><span class="risk-critical">Critical</span></td>
+        <td>Lambda execution role is least-privilege: only <code>secretsmanager:GetSecretValue</code> on specific ARN, <code>logs:CreateLogGroup/PutLogEvents</code>, nothing else</td>
+      </tr>
+      <tr>
+        <td>② API GW → Lambda</td>
+        <td><span class="stride-cat">I</span></td>
+        <td>Developer logs full request/response including JWT or API key</td>
+        <td><span class="risk-high">High</span></td>
+        <td>Logging policy: never log Authorization header; never log Alpaca key values; CloudWatch Logs Insights alert on pattern <code>APCA-API-KEY-ID</code></td>
+      </tr>
+      <tr>
+        <td>② API GW → Lambda</td>
+        <td><span class="stride-cat">R</span></td>
+        <td>User disputes order; no record of who submitted it and when</td>
+        <td><span class="risk-high">High</span></td>
+        <td>Every order write emits a structured audit event to CloudWatch Logs: <code>{user_id, order_id, symbol, qty, side, timestamp, source_ip}</code>; log group retention: 7 years (per FSI Lens)<a class="cite" href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html"><sup>[1]</sup></a></td>
+      </tr>
+      <tr>
+        <td>③ Lambda → Alpaca API</td>
+        <td><span class="stride-cat">I</span></td>
+        <td>Alpaca API key stored in Lambda env var; visible in AWS console and CloudFormation state</td>
+        <td><span class="risk-critical">Critical</span></td>
+        <td>API keys stored only in <strong>AWS Secrets Manager</strong>; retrieved at runtime via SDK; automatic rotation every 90 days; no secrets in env vars, code, or IaC templates</td>
+      </tr>
+      <tr>
+        <td>③ Lambda → Alpaca API</td>
+        <td><span class="stride-cat">T</span></td>
+        <td>DNS poisoning redirects Alpaca API calls to attacker-controlled server</td>
+        <td><span class="risk-medium">Medium</span></td>
+        <td>TLS certificate pinning not practical with Alpaca SDK; mitigated by TLS chain validation + VPC DNS resolver</td>
+      </tr>
+      <tr>
+        <td>④ Lambda → Secrets Manager</td>
+        <td><span class="stride-cat">I</span></td>
+        <td>Unrestricted <code>GetSecretValue</code> on <code>*</code> allows any Lambda to read all secrets</td>
+        <td><span class="risk-critical">Critical</span></td>
+        <td>IAM policy restricts <code>GetSecretValue</code> to the specific secret ARN <code>arn:aws:secretsmanager:us-east-1:ACCOUNT:secret:alpaca/finapp/*</code> only</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- ─── CONTROLS MAP ─── -->
+<h2>AWS Controls — Service by Threat</h2>
+
+<p>Every row in the STRIDE table above resolves to a specific AWS service. Here is the full control map:<a class="cite" href="https://www.sentinelone.com/cybersecurity-101/cloud-security/aws-security-best-practices/"><sup>[3]</sup></a></p>
+
+<table class="controls-table">
+  <thead>
+    <tr>
+      <th>AWS Service</th>
+      <th>Role in this app</th>
+      <th>STRIDE addressed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="aws-service">Amazon Cognito</span></td>
+      <td>Issues and validates JWTs for the frontend. Short-lived tokens (1h). Handles MFA if added later.</td>
+      <td><span class="stride-tag">S</span></td>
+    </tr>
+    <tr>
+      <td><span class="aws-service">AWS Secrets Manager</span></td>
+      <td>Stores <code>ALPACA_API_KEY</code> and <code>ALPACA_SECRET_KEY</code>. Auto-rotates every 90 days. Every <code>GetSecretValue</code> call is logged to CloudTrail.</td>
+      <td><span class="stride-tag">I</span></td>
+    </tr>
+    <tr>
+      <td><span class="aws-service">AWS WAF + API Gateway throttling</span></td>
+      <td>Rate-based WAF rule: block IPs exceeding 500 req/5min. API GW: 1000 req/s burst limit, 500 steady-state.</td>
+      <td><span class="stride-tag">D</span></td>
+    </tr>
+    <tr>
+      <td><span class="aws-service">ACM + TLS 1.3</span></td>
+      <td>ACM certificate on CloudFront + API GW. TLS 1.2 minimum enforced; TLS 1.3 preferred. HSTS header set.</td>
+      <td><span class="stride-tag">T</span></td>
+    </tr>
+    <tr>
+      <td><span class="aws-service">IAM least-privilege execution role</span></td>
+      <td>Lambda role grants only what the function needs — nothing wildcard. Reviewed on every deploy.</td>
+      <td><span class="stride-tag">E</span></td>
+    </tr>
+    <tr>
+      <td><span class="aws-service">CloudTrail + CloudWatch Logs</span></td>
+      <td>CloudTrail logs all AWS API calls (including every Secrets Manager read). CloudWatch captures structured order audit events. Retention: 7 years.</td>
+      <td><span class="stride-tag">R</span></td>
+    </tr>
+    <tr>
+      <td><span class="aws-service">AWS KMS</span></td>
+      <td>Secrets Manager secrets encrypted with a customer-managed KMS key. Key policy restricts decrypt to the Lambda execution role only.</td>
+      <td><span class="stride-tag">I</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ─── FSI LENS ─── -->
+<h2>AWS Financial Services Industry Lens Alignment</h2>
+
+<div class="fsi-box">
+  <h3>FSI Lens — Key Controls This Document Addresses</h3>
+  <p style="font-size:0.88rem;margin-bottom:0.8rem;">The <a href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html">AWS FSI Lens</a> (a Well-Architected extension for financial institutions) names specific requirements. Our Security Intent Document maps to them directly:</p>
+  <ul style="font-size:0.88rem;">
+    <li><strong>Security by Design (SbD)</strong> — threat model written before implementation (this document)</li>
+    <li><strong>Encryption at rest and in transit</strong> — KMS for secrets, TLS 1.3 in transit, all checked above</li>
+    <li><strong>Least-privilege access</strong> — Lambda IAM role restricted to specific secret ARN</li>
+    <li><strong>Audit and immutable logging</strong> — CloudTrail + CloudWatch; 7-year retention per FSI requirements</li>
+    <li><strong>Secrets management</strong> — Secrets Manager with automatic rotation; no credentials in code or IaC</li>
+    <li><strong>Data residency</strong> — all resources deployed to a single AWS region; no cross-region replication of financial data without explicit ADR</li>
+  </ul>
+</div>
+
+<!-- ─── CRITICAL RULE ─── -->
+<h2>The One Rule That Breaks Most Financial Apps</h2>
+
+<div class="warn">
+  <strong>Never put secrets in environment variables.</strong> Lambda env vars are visible in the AWS console, appear in CloudFormation exports, and can leak through misconfigured IAM. The only correct place for an Alpaca API key is AWS Secrets Manager, retrieved at runtime. This is the most common vulnerability in fintech Lambda functions — and it shows up in AWS's own Threat Technique Catalog under "credential exfiltration via misconfigured Lambda env".<a class="cite" href="https://aws.amazon.com/blogs/security/icymi-april-2026-aws-security/"><sup>[4]</sup></a>
+</div>
+
+<p>The correct pattern in Python Lambda:</p>
+
+<pre>
+import boto3, json
+
+def get_alpaca_keys():
+    client = boto3.client('secretsmanager', region_name='us-east-1')
+    secret = client.get_secret_value(
+        SecretId='arn:aws:secretsmanager:us-east-1:123456789012:secret:alpaca/finapp/keys'
+    )
+    return json.loads(secret['SecretString'])
+    # Returns: {"ALPACA_API_KEY": "...", "ALPACA_SECRET_KEY": "..."}
+    # Never log this dict. Never put it in os.environ. Use it, then discard.
+</pre>
+
+<div class="ai-context">
+  <strong>Agentic Engineering note:</strong> Place the Security Intent Document at <code>docs/security/security-intent-001.md</code>. When Claude Code or AWS Kiro generates Lambda handler code, it will read this document and know: (1) retrieve secrets from Secrets Manager, never env vars; (2) never log the Authorization header; (3) emit a structured audit event on every order write. Security intent becomes agent instruction — without repeating it in every prompt.
+</div>
+
+<!-- ─── QUIZ ─── -->
+<div class="quiz">
+  <h2>Check Your Understanding</h2>
+  <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1.2rem;">Recall from memory before reviewing the lesson.</p>
+
+  <div id="q1">
+    <p class="quiz-q">1. A user claims they never placed an order that appears in their Alpaca account. Which STRIDE threat category describes the risk that you have no way to prove they did?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q1" value="a"> Spoofing — someone impersonated them</label></li>
+      <li><label><input type="radio" name="q1" value="b"> Repudiation — an action occurred with no audit trail to prove it</label></li>
+      <li><label><input type="radio" name="q1" value="c"> Information Disclosure — order data was leaked</label></li>
+      <li><label><input type="radio" name="q1" value="d"> Elevation of Privilege — the user gained unauthorised order access</label></li>
+    </ul>
+    <button class="btn" onclick="check('q1','b','Correct. Repudiation = the ability to deny an action occurred because there is no verifiable record. The control is an immutable audit log: every order write emits a structured event with user_id, order_id, timestamp, and source_ip — retained 7 years per the FSI Lens.')">Check</button>
+    <div class="feedback" id="q1-fb"></div>
+  </div>
+
+  <hr class="quiz-sep">
+
+  <div id="q2">
+    <p class="quiz-q">2. A Lambda function's IAM role has the policy <code>"Action": "secretsmanager:GetSecretValue", "Resource": "*"</code>. What is the security problem?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q2" value="a"> The action name is wrong — it should be <code>secretsmanager:ReadSecret</code></label></li>
+      <li><label><input type="radio" name="q2" value="b"> The wildcard resource means this Lambda can read every secret in the account — violating least-privilege; it should specify the exact secret ARN</label></li>
+      <li><label><input type="radio" name="q2" value="c"> Secrets Manager actions cannot be granted to Lambda roles — only to IAM users</label></li>
+      <li><label><input type="radio" name="q2" value="d"> The policy is fine — Lambda needs broad access to rotate secrets automatically</label></li>
+    </ul>
+    <button class="btn" onclick="check('q2','b','Correct. Wildcard resource on GetSecretValue means a compromised Lambda (or a Lambda bug) could exfiltrate every secret in your AWS account — database passwords, third-party API keys, everything. Lock it to the specific ARN: arn:aws:secretsmanager:region:account:secret:alpaca/finapp/*')">Check</button>
+    <div class="feedback" id="q2-fb"></div>
+  </div>
+
+  <hr class="quiz-sep">
+
+  <div id="q3">
+    <p class="quiz-q">3. Why does the Security Intent Document specify 7-year log retention for the order audit trail?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q3" value="a"> CloudWatch Logs defaults to 7 years, so no configuration is needed</label></li>
+      <li><label><input type="radio" name="q3" value="b"> AWS charges less for 7-year retention than for indefinite storage</label></li>
+      <li><label><input type="radio" name="q3" value="c"> The AWS Financial Services Industry Lens requires audit trail retention to support regulatory examination, which can reach back years</label></li>
+      <li><label><input type="radio" name="q3" value="d"> 7 years is the maximum CloudWatch Logs supports</label></li>
+    </ul>
+    <button class="btn" onclick="check('q3','c','Correct. The FSI Lens aligns with financial regulatory requirements (SEC, FINRA, and equivalents) that require broker-dealers and their technology providers to retain transaction records for years. CloudWatch default retention is 90 days — you must explicitly set it. CloudWatch Logs default is actually \"Never expire\" but best practice is a defined finite period.')">Check</button>
+    <div class="feedback" id="q3-fb"></div>
+  </div>
+
+  <hr class="quiz-sep">
+
+  <div id="q4">
+    <p class="quiz-q">4. Where should the Alpaca API key be stored in a production Lambda deployment?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q4" value="a"> In the Lambda environment variable <code>ALPACA_API_KEY</code>, encrypted at rest by AWS</label></li>
+      <li><label><input type="radio" name="q4" value="b"> In the CloudFormation template as a Parameter with <code>NoEcho: true</code></label></li>
+      <li><label><input type="radio" name="q4" value="c"> In AWS Secrets Manager, retrieved at runtime via SDK, never stored in env vars or IaC templates</label></li>
+      <li><label><input type="radio" name="q4" value="d"> In a private S3 bucket, read by the Lambda at cold start</label></li>
+    </ul>
+    <button class="btn" onclick="check('q4','c','Correct. Lambda env vars are visible in the AWS console, appear in CloudFormation state files, and can leak through overly broad IAM. Secrets Manager is the correct store: encrypted with KMS, access logged to CloudTrail, auto-rotated, and the IAM policy can restrict retrieval to this Lambda role only.')">Check</button>
+    <div class="feedback" id="q4-fb"></div>
+  </div>
+</div>
+
+<!-- ─── THE COMPLETE STACK ─── -->
+<h2>Where We Are: The Complete IDD Document Stack</h2>
+
+<p>You now have all five core documents for a financial web application feature. Here is the full stack in one view:</p>
+
+<table class="controls-table">
+  <thead><tr><th>Document</th><th>Phase</th><th>Produced</th><th>Answers</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Intent Document</strong></td><td>Align</td><td>Lesson 1</td><td>Why build this? What observable outcomes?</td></tr>
+    <tr><td><strong>Architecture Decision Records</strong></td><td>Build</td><td>Lesson 2</td><td>How did we resolve each major technical fork?</td></tr>
+    <tr><td><strong>API Design Document (OpenAPI)</strong></td><td>Build</td><td>Lesson 3</td><td>What is the exact contract between frontend and backend?</td></tr>
+    <tr><td><strong>Security Intent Document</strong></td><td>Build</td><td>Lesson 4 ✓</td><td>What do we protect, from whom, with which controls?</td></tr>
+    <tr><td><strong>Data Model Document</strong></td><td>Build → Document</td><td>Lesson 5</td><td>What are the entities, relationships, and constraints?</td></tr>
+  </tbody>
+</table>
+
+<!-- ─── PRIMARY SOURCE ─── -->
+<div class="primary-source">
+  <strong>Recommended primary source for this lesson:</strong><br>
+  <a href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html">AWS Financial Services Industry Lens</a> — read the Security pillar section. Takes ~15 minutes. Focus on the "Security by Design" and "Data Protection" subsections — these map directly to the controls in this document.<br><br>
+  <strong>Secondary:</strong> <a href="https://www.practical-devsecops.com/what-is-stride-threat-model/">STRIDE Threat Model explained with real attack examples (2026)</a> — practitioner guide with financial application examples.
+</div>
+
+<!-- ─── NEXT ─── -->
+<h2>What's Next</h2>
+<p><strong>Lesson 5</strong> covers the <strong>Data Model Document</strong> — defining the entities, relationships, and constraints for the Alpaca financial app before writing any database code. You'll see how the entities from the OpenAPI schemas (Position, Order, PortfolioSummary) translate into a structured data model with storage decisions, indexing strategy, and the financial precision requirements you'll carry through to the database layer.</p>
+
+<div class="ask-me">
+  <strong>Ask your teacher anything.</strong> Want to walk through a specific STRIDE threat in more depth? Unsure how to write the IAM policy for the Lambda role? Want to see the CloudFormation for the Secrets Manager setup? Your teacher is here.
+</div>
+
+<!-- ─── FOOTER ─── -->
+<div class="footer">
+  <p>References:</p>
+  <ol>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html">AWS Financial Services Industry Lens — Well-Architected Framework</a></li>
+    <li><a href="https://www.practical-devsecops.com/what-is-stride-threat-model/">Practical DevSecOps — STRIDE Threat Model: Real Attack Examples (2026)</a></li>
+    <li><a href="https://www.sentinelone.com/cybersecurity-101/cloud-security/aws-security-best-practices/">SentinelOne — 12 AWS Security Best Practices 2026</a></li>
+    <li><a href="https://aws.amazon.com/blogs/security/icymi-april-2026-aws-security/">AWS Security Blog — ICYMI April 2026 (Cognito refresh token abuse, credential exfiltration)</a></li>
+  </ol>
+  <p style="margin-top:1rem;">
+    <a href="0003-api-design-documents.html">← Lesson 3</a> &nbsp;·&nbsp;
+    <a href="../reference/security-intent-template.html">Security Intent Template</a> &nbsp;·&nbsp;
+    <a href="../reference/openapi-alpaca-financial-app.yaml">OpenAPI Spec</a> &nbsp;·&nbsp;
+    <a href="../reference/glossary.html">Glossary</a>
+  </p>
+</div>
+
+</div>
+<script>
+function check(qId, correct, explanation) {
+  const sel = document.querySelector('input[name="' + qId + '"]:checked');
+  const fb  = document.getElementById(qId + '-fb');
+  if (!sel) { fb.textContent = 'Select an answer first.'; fb.className = 'feedback wrong'; fb.style.display = 'block'; return; }
+  fb.textContent = sel.value === correct ? '✓ ' + explanation : '✗ Not quite. ' + explanation;
+  fb.className   = 'feedback ' + (sel.value === correct ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+}
+</script>
+</body>
+</html>

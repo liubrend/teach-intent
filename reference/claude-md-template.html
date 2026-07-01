@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLAUDE.md Template</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#5a5a5a;--accent:#1a4f8a;--rule:#d0d0d0;--bg:#fafaf8;--code-bg:#f3f4f6;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:15px;line-height:1.7;color:var(--ink);background:var(--bg);max-width:820px;margin:0 auto;padding:3rem 2rem 6rem;}
+  h1{font-size:1.7rem;letter-spacing:-0.02em;margin-bottom:0.2rem;}
+  .sub{color:var(--muted);font-size:0.85rem;font-style:italic;margin-bottom:2rem;}
+  h2{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin:2.5rem 0 0.7rem;border-bottom:1px solid var(--rule);padding-bottom:0.3rem;}
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1.1rem 1.3rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:0.83rem;line-height:1.6;margin:0.5rem 0 1.5rem;}
+  .note{background:#f0f4ff;border-left:3px solid var(--accent);padding:0.7rem 1rem;margin:1rem 0;font-size:0.88rem;border-radius:0 4px 4px 0;}
+  ul{margin:0 0 1rem 1.2rem;}
+  li{margin-bottom:0.35rem;font-size:0.92rem;}
+  .back{margin-top:3rem;font-size:0.82rem;color:var(--muted);}
+  .back a{color:var(--accent);}
+</style>
+</head>
+<body>
+<h1>CLAUDE.md Template</h1>
+<p class="sub">Root agent context file · Under 100 lines · Pointers over content · Updated when ADRs change</p>
+
+<h2>Core Principle</h2>
+<p style="font-size:0.92rem;margin-bottom:1rem;">CLAUDE.md tells the agent <strong>where to find information</strong>, not all the information itself. It is an index and a list of hard constraints — not a copy of your docs.</p>
+
+<h2>Blank Template (Markdown)</h2>
+<pre>
+# [Project Name] — Agent Context
+
+## What This Project Is
+[2-3 sentences. What does this app do? Who uses it? What is the primary data/domain?]
+
+**Mission:** `MISSION.md`
+
+---
+
+## Stack
+| Layer | Technology | Decision |
+|---|---|---|
+| Cloud | [AWS / Azure / GCP] | ADR-NNN |
+| Backend | [e.g. Python Lambda + API GW] | ADR-NNN |
+| Frontend | [e.g. React TypeScript] | — |
+| Auth | [e.g. AWS Cognito JWT] | ADR-NNN |
+| Primary DB | [e.g. Aurora PostgreSQL] | ADR-NNN |
+| Cache | [e.g. DynamoDB / Redis] | ADR-NNN |
+| Secrets | [e.g. AWS Secrets Manager] | Security Intent |
+| IaC | [e.g. CDK / Terraform] | — |
+
+---
+
+## Document Index — Read Before Changing Anything
+| Document | Location | Read when… |
+|---|---|---|
+| Intent Documents | `docs/intent/` | Starting any feature work |
+| All ADRs | `docs/adr/` | Making any architectural change |
+| OpenAPI spec | `docs/api/openapi-v1.yaml` | Changing any endpoint |
+| Security Intent | `docs/security/` | Touching auth, secrets, logging, IAM |
+| Data Model | `docs/data-model/` | Changing any database schema |
+
+---
+
+## Critical Rules — Never Violate These
+[List 4-8 constraints that would be catastrophic to violate. Be specific.]
+
+1. [e.g. No secrets in environment variables — use Secrets Manager]
+2. [e.g. Use NUMERIC(19,4) for money, never FLOAT]
+3. [e.g. audit_events is append-only — no UPDATE or DELETE ever]
+4. [e.g. Never log the Authorization header]
+5. [e.g. The OpenAPI spec is the contract — update spec before code]
+
+---
+
+## Development Commands
+[Exact commands to install, run locally, test, and deploy.
+These must work — agents run them literally.]
+
+---
+
+## Conventions
+[Short list of project-specific patterns an agent wouldn't guess from the code alone.]
+
+---
+
+## Out of Scope (v1)
+[What this app deliberately does not do — prevents agents from building unwanted features.]
+</pre>
+
+<h2>Rules for Writing CLAUDE.md</h2>
+<ul>
+  <li><strong>Under 100 lines.</strong> It loads every session. Longer = slower + more noise.</li>
+  <li><strong>Pointers, not content.</strong> "See <code>docs/adr/</code>" not a summary of every ADR.</li>
+  <li><strong>Critical rules must be specific.</strong> "Use NUMERIC(19,4) for money" not "be careful with numbers".</li>
+  <li><strong>Development commands must be exact and runnable.</strong> Agents execute them literally.</li>
+  <li><strong>Update when ADRs change.</strong> The Stack table should always reflect current decisions.</li>
+  <li><strong>No task-specific instructions.</strong> CLAUDE.md is project-wide context, not a feature brief.</li>
+  <li><strong>Cross-tool teams: symlink AGENTS.md → CLAUDE.md</strong> so Cursor, Copilot, and others also read it.</li>
+</ul>
+
+<div class="note">
+  <strong>The working CLAUDE.md for the Alpaca financial app</strong> is at <code>CLAUDE.md</code> in the project root. Open it, read it, adapt it for your real application repo.
+</div>
+
+<p class="back">
+  <a href="../lessons/0006-project-structure-and-claude-md.html">← Lesson 6: Project Structure + CLAUDE.md</a> &nbsp;·&nbsp;
+  <a href="../CLAUDE.md">Project CLAUDE.md</a> &nbsp;·&nbsp;
+  <a href="glossary.html">Glossary</a>
+</p>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10 — Capstone: Price Alerts + Track Close</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#5f6b7a;--accent:#1a4f8a;--green:#1a6e3c;--amber:#7a5200;--red:#8a1a1a;--rule:#d8dde4;--bg:#fafaf8;--card:#fff;--code-bg:#f3f4f6;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:17px;line-height:1.75;color:var(--ink);background:var(--bg);}
+  .page{max-width:900px;margin:0 auto;padding:3rem 2rem 6rem;}
+  .lesson-meta{font-family:'Helvetica Neue',sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.5rem;}
+  h1{font-size:2.1rem;font-weight:normal;letter-spacing:-.02em;line-height:1.25;margin-bottom:.4rem;}
+  .tagline{color:var(--muted);font-size:1rem;font-style:italic;margin-bottom:2.5rem;border-bottom:1px solid var(--rule);padding-bottom:1.5rem;}
+  h2{font-family:'Helvetica Neue',sans-serif;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:2.8rem 0 .8rem;}
+  h3{font-size:1.05rem;font-weight:bold;margin:1.8rem 0 .4rem;}
+  p{margin-bottom:1rem;}ul,ol{margin:0 0 1rem 1.4rem;}li{margin-bottom:.4rem;}a{color:var(--accent);}
+  .callout{background:var(--card);border-left:4px solid var(--accent);padding:1rem 1.2rem;margin:1.5rem 0;font-size:.95rem;border-radius:0 4px 4px 0;}
+  .callout strong{color:var(--accent);}
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.2rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:.82rem;line-height:1.6;margin:.8rem 0 1.5rem;}
+  code{font-family:'Courier New',monospace;font-size:.88em;background:var(--code-bg);padding:.1em .3em;border-radius:3px;}
+  /* Cheat sheet */
+  .cheatsheet{border:2px solid var(--ink);border-radius:4px;padding:1.5rem;margin:2rem 0;background:var(--card);}
+  .cheatsheet h3{font-family:'Helvetica Neue',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;border-bottom:2px solid var(--ink);padding-bottom:.4rem;margin-bottom:1rem;margin-top:0;}
+  .cheatsheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+  .cs-col h4{font-family:'Helvetica Neue',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.5rem;}
+  .cs-col ul{margin-left:1rem;font-size:.82rem;line-height:1.6;}
+  .cs-col li{margin-bottom:.3rem;}
+  .cs-rule{font-family:'Helvetica Neue',sans-serif;font-size:.78rem;background:var(--code-bg);padding:.15rem .5rem;border-radius:3px;font-weight:600;}
+  /* walkthrough steps */
+  .walkthrough{counter-reset:step;}
+  .step{position:relative;padding-left:3rem;margin-bottom:1.8rem;}
+  .step::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:.05rem;width:2rem;height:2rem;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Helvetica Neue',sans-serif;font-weight:700;font-size:.85rem;}
+  .step-doc{display:inline-block;background:#e8f0fe;color:var(--accent);font-size:.75rem;font-family:'Courier New',monospace;padding:.1rem .4rem;border-radius:3px;margin-left:.3rem;}
+  /* final quiz */
+  .quiz{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:2.5rem 0;}
+  .quiz h2{margin-top:0;}
+  .quiz-q{font-weight:bold;margin-bottom:1rem;font-size:.97rem;}
+  .options{list-style:none;margin:0 0 .8rem;padding:0;}
+  .options li{margin-bottom:.5rem;}
+  .options label{display:flex;align-items:flex-start;gap:.6rem;cursor:pointer;padding:.5rem .7rem;border-radius:4px;border:1px solid var(--rule);background:var(--bg);font-size:.92rem;transition:background .15s;}
+  .options label:hover{background:#eef2ff;}
+  .options input[type=radio]{margin-top:.25rem;flex-shrink:0;}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;padding:.55rem 1.3rem;border-radius:4px;cursor:pointer;font-size:.9rem;font-family:'Helvetica Neue',sans-serif;margin-top:.5rem;}
+  .btn:hover{background:#163e6e;}
+  .feedback{margin-top:.8rem;padding:.6rem .9rem;border-radius:4px;font-size:.9rem;display:none;}
+  .feedback.correct{background:#d4edda;color:var(--green);border:1px solid #b8dfc4;}
+  .feedback.wrong{background:#fde8e8;color:var(--red);border:1px solid #f3c5c5;}
+  .quiz-sep{border:none;border-top:1px solid var(--rule);margin:1.5rem 0;}
+  /* close */
+  .close-box{background:var(--accent);color:#fff;border-radius:8px;padding:2rem;margin:2.5rem 0;text-align:center;}
+  .close-box h3{font-family:'Helvetica Neue',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.8rem;letter-spacing:.03em;}
+  .close-box p{font-size:.93rem;opacity:.9;margin-bottom:.5rem;}
+  .next-steps{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:2rem 0;}
+  .next-steps h3{margin-top:0;font-size:1rem;}
+  .ns-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1rem;}
+  .ns-item{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:.9rem 1rem;font-size:.88rem;}
+  .ns-item strong{display:block;font-family:'Helvetica Neue',sans-serif;font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:.4rem;}
+  .ask-me{background:#fffbea;border:1px solid #f0d060;border-radius:6px;padding:.8rem 1rem;margin:1rem 0;font-size:.88rem;}
+  .cite{font-size:.8rem;color:var(--muted);vertical-align:super;}
+  .footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="lesson-meta">Lesson 10 of 10 &nbsp;·&nbsp; Intent-Driven Development &nbsp;·&nbsp; Financial Web App Track</div>
+<h1>Capstone: Price Alerts Feature</h1>
+<p class="tagline">Build one complete feature end-to-end using IDD — then close the track with the cheat sheet you'll keep.</p>
+
+<h2>The Capstone Feature: Price Alerts</h2>
+<p>You have a working financial dashboard with portfolio tracking and order management. Now you want to add a feature: <strong>Price Alerts</strong> — a user can set a target price on any symbol; when the live price crosses that threshold, the dashboard highlights it.</p>
+<p>We'll walk through every IDD document for this feature — not because you need to write all of them right now, but so you can see how each one shapes the next. This is the end-to-end pattern you'll repeat for every feature you build.</p>
+
+<h2>Walkthrough: Price Alerts via IDD</h2>
+<div class="walkthrough">
+
+  <div class="step">
+    <strong>Intent Document</strong> <span class="step-doc">docs/intent/price-alerts.md</span>
+    <p>Define the user behaviour and success criteria before any code:</p>
+    <pre>
+## Feature: Price Alerts
+
+**User:** Active trader managing a paper portfolio during market hours
+
+**Desired outcome:** Set a price threshold on any symbol; receive a visual alert
+when the live price crosses it so I can decide whether to act.
+
+**Success criteria:**
+- Alert appears within 500ms of the price crossing the threshold
+  (same latency bar as portfolio update — ADR-002)
+- User can set up to 20 active alerts simultaneously
+- Alert persists across page refreshes (stored, not in-memory)
+- Alert history is retained for 30 days (regulatory record-keeping)
+
+**Out of scope v1:**
+- Email / SMS notifications (push channel only, no external integrations)
+- Conditional logic (stop-loss chains, multi-leg triggers)</pre>
+  </div>
+
+  <div class="step">
+    <strong>ADR (if warranted)</strong> <span class="step-doc">docs/adr/ADR-005-alert-storage.md</span>
+    <p>Alerts have a clear storage question: DynamoDB (fast, TTL-native) vs. Aurora (joins with positions, ACID). Since alerts are not financial records — they're user preferences — this is a <strong>DynamoDB case</strong>. Write ADR-005 to capture that decision and its rationale before writing the schema.</p>
+    <pre>
+# ADR-005: Store price alerts in DynamoDB, not Aurora
+
+**Status:** Accepted
+**Context:** Price alerts are user preferences, not financial records.
+  They require fast single-key reads (per user), TTL expiry (30-day retention),
+  and do not participate in ACID financial transactions.
+**Decision:** DynamoDB table `finapp-{env}-price-alerts` with partition key
+  `user_id`, sort key `alert_id`, TTL attribute `expires_at`.
+**Consequences:** Cannot JOIN alerts with position data in SQL. Acceptable
+  because alert evaluation happens in the WebSocket Lambda, which can do
+  two reads (DynamoDB alert + DynamoDB price cache) without a join.</pre>
+  </div>
+
+  <div class="step">
+    <strong>OpenAPI Spec</strong> <span class="step-doc">docs/api/openapi-v1.yaml (additions)</span>
+    <p>Add alert endpoints to the existing spec — spec first, implementation second:</p>
+    <pre>
+  /alerts:
+    get:
+      summary: List active price alerts for the authenticated user
+      operationId: listAlerts
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Array of active alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PriceAlert'
+    post:
+      summary: Create a new price alert
+      operationId: createAlert
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewAlertRequest'
+      responses:
+        '201':
+          description: Alert created
+        '422':
+          description: Threshold price not a valid decimal string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  # Schemas to add:
+  # PriceAlert: id, symbol, threshold_price (string decimal), direction (above|below),
+  #             created_at (TIMESTAMPTZ), expires_at (TIMESTAMPTZ)
+  # NewAlertRequest: symbol, threshold_price (string decimal), direction</pre>
+  </div>
+
+  <div class="step">
+    <strong>Security Intent (delta)</strong>
+    <p>Alerts introduce a new trust boundary: alert evaluation runs in the WebSocket Lambda and compares live Alpaca prices against user-set thresholds. The new STRIDE entry:</p>
+    <pre>
+S (Spoofing):    Alert evaluation Lambda must verify Cognito JWT before
+                 reading or triggering user alerts — no unauthenticated access
+T (Tampering):   Alert thresholds stored in DynamoDB; IAM role allows only
+                 the alert Lambda to write to this table (not portfolio Lambda)
+R (Repudiation): Alert trigger events written to audit_events table on each
+                 trigger — who set it, when it fired, what price triggered it
+I (Info Disc.):  User A must not see User B's alerts — partition key = user_id
+                 enforces this at the data model level, not just the API layer</pre>
+  </div>
+
+  <div class="step">
+    <strong>Data Model delta</strong> <span class="step-doc">docs/data-model/data-model.md (additions)</span>
+    <pre>
+-- DynamoDB table: finapp-{env}-price-alerts
+-- Partition key: user_id (String)
+-- Sort key: alert_id (String, UUID)
+-- Attributes:
+--   symbol          String     "AAPL"
+--   threshold_price String     "185.5000"  -- string decimal, never float
+--   direction       String     "above" | "below"
+--   triggered       Boolean    false until fired
+--   created_at      String     ISO 8601 UTC
+--   expires_at      Number     Unix epoch (used as TTL attribute)
+
+-- audit_events INSERT on trigger:
+-- event_type: "alert_triggered"
+-- payload: {alert_id, symbol, threshold_price, actual_price, direction}</pre>
+  </div>
+
+  <div class="step">
+    <strong>CDK delta</strong> <span class="step-doc">infra/cdk/fin_app/fin_app_stack.py (additions)</span>
+    <p>Add the DynamoDB table and grant the alert Lambda read/write. The <code>alert_fn</code> Lambda gets only this table — not the price cache table, not the orders Lambda's permissions. Least privilege per function.</p>
+  </div>
+
+  <div class="step">
+    <strong>Tests</strong>
+    <p>Three test additions derived directly from the Intent criteria:</p>
+    <ul>
+      <li>Unit: <code>test_alert_fires_within_500ms</code> — mocked price tick; verify alert evaluation runs under 500ms</li>
+      <li>Contract: Schemathesis automatically picks up new <code>/alerts</code> endpoints from the updated spec</li>
+      <li>Integration: <code>test_alert_idempotency</code> — same Idempotency-Key does not create duplicate alerts</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <strong>Runbook entry</strong>
+    <p>Add <code>INC-005: Alert evaluation lag</code> — symptoms, root cause (DynamoDB read throttling, WebSocket Lambda cold start), and recovery steps. Add before the feature goes live, not after the first incident.</p>
+  </div>
+
+</div>
+
+<div class="callout">
+  <strong>What just happened:</strong> You built a feature using every document in the IDD stack — and at no point was there a "we'll sort out the schema later" or "we'll add auth after the demo." Each document forced a decision before code was written. That is the whole point of IDD.
+</div>
+
+<h2>IDD Cheat Sheet</h2>
+<p style="font-size:.88rem;color:var(--muted);">Print this. Pin it near your screen. Every feature you build should pass through these checkpoints.</p>
+<div class="cheatsheet">
+  <h3>Intent-Driven Development — Financial App Cheat Sheet</h3>
+  <div class="cheatsheet-grid">
+    <div class="cs-col">
+      <h4>Document Stack (build in this order)</h4>
+      <ul>
+        <li><strong>Intent Document</strong> — user, outcome, success criteria, out of scope</li>
+        <li><strong>ADR</strong> — any non-obvious tech decision; 6 sections; status badge</li>
+        <li><strong>OpenAPI 3.1 spec</strong> — contract before code; RFC 9457 errors</li>
+        <li><strong>Security Intent</strong> — STRIDE grid + 4 trust boundaries</li>
+        <li><strong>Data Model</strong> — ER diagram + DDL + access patterns</li>
+        <li><strong>CLAUDE.md</strong> — &lt;100 lines; rules + pointers to docs/</li>
+        <li><strong>CDK stack</strong> — IaC with ADR comments; env-scoped names</li>
+        <li><strong>Tests</strong> — unit → contract (Schemathesis) → integration</li>
+        <li><strong>Runbook</strong> — dashboards + known incidents + recovery steps</li>
+      </ul>
+    </div>
+    <div class="cs-col">
+      <h4>Financial-Domain Hard Rules</h4>
+      <ul>
+        <li><span class="cs-rule">NUMERIC(19,4)</span> for money — never FLOAT</li>
+        <li><span class="cs-rule">NUMERIC(19,8)</span> for quantities</li>
+        <li><span class="cs-rule">string decimal</span> in all API responses</li>
+        <li><span class="cs-rule">TIMESTAMPTZ UTC</span> — no naive datetimes</li>
+        <li><span class="cs-rule">audit_events</span> INSERT only — IAM enforced</li>
+        <li><span class="cs-rule">Secrets Manager</span> for Alpaca keys — never env vars</li>
+        <li><span class="cs-rule">Idempotency-Key</span> on all financial mutations</li>
+        <li><span class="cs-rule">7-year log retention</span> — FSI Lens requirement</li>
+      </ul>
+      <h4 style="margin-top:1rem;">CLAUDE.md Checklist</h4>
+      <ul>
+        <li>Project overview in 3 sentences</li>
+        <li>Stack table with ADR references</li>
+        <li>Doc index — "Read Before Changing Anything"</li>
+        <li>Critical rules (6–8 max)</li>
+        <li>Dev commands</li>
+        <li>Out of scope v1 items</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:1.2rem;border-top:1px solid var(--rule);padding-top:1rem;font-size:.8rem;font-family:'Helvetica Neue',sans-serif;color:var(--muted);">
+    IDD 3 phases: <strong>Align on Intent → Build to Learn → Document Reality</strong> &nbsp;|&nbsp;
+    2026 stack: IDD → SDD (spec-first) → Agentic Engineering (CLAUDE.md + agents)
+  </div>
+</div>
+
+<h2>Final Quiz — Full Track</h2>
+<div class="quiz">
+  <h2>Comprehensive Review</h2>
+  <p style="font-size:.9rem;color:var(--muted);margin-bottom:1.2rem;">Ten lessons, one quiz. Recall everything from memory.</p>
+
+  <div id="q1">
+    <p class="quiz-q">1. What are the three phases of Intent-Driven Development, in order?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q1" value="a">Define → Design → Deploy</label></li>
+      <li><label><input type="radio" name="q1" value="b">Plan → Build → Test</label></li>
+      <li><label><input type="radio" name="q1" value="c">Align on Intent → Build to Learn → Document Reality</label></li>
+      <li><label><input type="radio" name="q1" value="d">Spec → Code → Review</label></li>
+    </ul>
+    <button class="btn" onclick="check('q1','c','Correct. Align on Intent (write the docs), Build to Learn (implement against the docs), Document Reality (runbook + update docs to match what you learned). Every lesson in this track lives in one of these three phases.')">Check</button>
+    <div class="feedback" id="q1-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+
+  <div id="q2">
+    <p class="quiz-q">2. An engineer wants to store account balances in PostgreSQL. They propose using <code>DOUBLE PRECISION</code> for performance. What is the correct type and why?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q2" value="a"><code>FLOAT8</code> — it has 15 decimal digits of precision, which is sufficient for any currency amount</label></li>
+      <li><label><input type="radio" name="q2" value="b"><code>NUMERIC(19,4)</code> — because IEEE 754 floating point cannot represent 0.1 exactly; $0.10 stored as float may round to $0.09999999...</label></li>
+      <li><label><input type="radio" name="q2" value="c"><code>VARCHAR(30)</code> — monetary values should always be stored as strings to prevent precision loss</label></li>
+      <li><label><input type="radio" name="q2" value="d"><code>BIGINT</code> storing cents — eliminates decimal arithmetic entirely</label></li>
+    </ul>
+    <button class="btn" onclick="check('q2','b','Correct. NUMERIC(19,4) is exact decimal arithmetic. IEEE 754 floating point cannot represent 0.1 exactly — it stores 0.100000000000000005551... This causes visible display errors and audit failures in financial systems. BIGINT-cents is a valid alternative but not the choice made in the Data Model Document. VARCHAR is wrong for database storage.')">Check</button>
+    <div class="feedback" id="q2-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+
+  <div id="q3">
+    <p class="quiz-q">3. What does STRIDE stand for in the Security Intent Document context?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q3" value="a">Security, Threat, Risk, Integrity, Detection, Encryption</label></li>
+      <li><label><input type="radio" name="q3" value="b">Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege</label></li>
+      <li><label><input type="radio" name="q3" value="c">Spoofing, Tampering, Redundancy, Injection, Denial of Service, Exposure</label></li>
+      <li><label><input type="radio" name="q3" value="d">Service, Traffic, Rate limiting, Ingress, Data, Egress</label></li>
+    </ul>
+    <button class="btn" onclick="check('q3','b','Correct. Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege. The STRIDE grid structures the Security Intent Document — each row is one threat category, each cell maps it to a specific Alpaca/AWS control or mitigation.')">Check</button>
+    <div class="feedback" id="q3-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+
+  <div id="q4">
+    <p class="quiz-q">4. An ADR has status "Superseded". What does this mean for the engineering team?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q4" value="a">The decision was rejected and should be ignored</label></li>
+      <li><label><input type="radio" name="q4" value="b">This decision was once accepted but a later ADR replaced it; read both to understand the full reasoning history</label></li>
+      <li><label><input type="radio" name="q4" value="c">The engineer who wrote it is no longer on the team</label></li>
+      <li><label><input type="radio" name="q4" value="d">The technology referenced is deprecated and the ADR should be deleted</label></li>
+    </ul>
+    <button class="btn" onclick="check('q4','b','Correct. Superseded means the decision was valid at the time and was deliberately changed later. Both ADRs remain in docs/adr/ — you never delete or edit a past ADR\'s decision. The history is the point: future engineers can see what you tried, why you changed it, and avoid re-litigating the same decision.')">Check</button>
+    <div class="feedback" id="q4-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+
+  <div id="q5">
+    <p class="quiz-q">5. The OpenAPI spec declares <code>portfolio_value</code> as <code>type: string, format: decimal</code>. The implementation returns a JSON number <code>185430.5</code>. This is a violation of which document?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q5" value="a">The Intent Document — the user-facing criterion about portfolio display</label></li>
+      <li><label><input type="radio" name="q5" value="b">The OpenAPI spec — the contract — and should be treated as a bug, not a style difference</label></li>
+      <li><label><input type="radio" name="q5" value="c">The CLAUDE.md out-of-scope list</label></li>
+      <li><label><input type="radio" name="q5" value="d">The Data Model Document financial precision rules</label></li>
+    </ul>
+    <button class="btn" onclick="check('q5','b','Correct. CLAUDE.md rule 5: "The OpenAPI spec is the contract. If implementation diverges from openapi-v1.yaml, update the spec first and treat divergence as a bug." The Schemathesis contract test would also catch this — it validates every response against the spec schema.')">Check</button>
+    <div class="feedback" id="q5-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+
+  <div id="q6">
+    <p class="quiz-q">6. Why does the CDK Lambda role use <code>alpaca_secret.grant_read(lambda_role)</code> rather than adding <code>secretsmanager:GetSecretValue</code> on <code>Resource: "*"</code>?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q6" value="a">The wildcard form would cause a CloudFormation validation error</label></li>
+      <li><label><input type="radio" name="q6" value="b">It implements least-privilege — the Lambda can only read this one secret ARN, not any secret in the account</label></li>
+      <li><label><input type="radio" name="q6" value="c">grant_read also configures automatic secret rotation, which the wildcard form does not</label></li>
+      <li><label><input type="radio" name="q6" value="d">CDK's grant_read has lower latency for secret retrieval than a direct IAM policy</label></li>
+    </ul>
+    <button class="btn" onclick="check('q6','b','Correct. Least-privilege from the Security Intent Document. A compromised Lambda can only exfiltrate this one secret. With a wildcard, it could read every secret in the account — database passwords, third-party API keys, anything stored in Secrets Manager.')">Check</button>
+    <div class="feedback" id="q6-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+
+  <div id="q7">
+    <p class="quiz-q">7. CLAUDE.md should be under 100 lines and contain pointers to docs/, not content summaries. Why?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q7" value="a">AI agents have a small context window and cannot process longer files</label></li>
+      <li><label><input type="radio" name="q7" value="b">It is read on every agent invocation; bloated CLAUDE.md means the agent spends context on stale content instead of the actual task</label></li>
+      <li><label><input type="radio" name="q7" value="c">GitHub's file size limits for repository root files</label></li>
+      <li><label><input type="radio" name="q7" value="d">It must be reviewable in a single screen-height in the GitHub PR UI</label></li>
+    </ul>
+    <button class="btn" onclick="check('q7','b','Correct. CLAUDE.md is loaded on every agent invocation. A 500-line CLAUDE.md crowds out the actual task context. Short rules + pointers to docs/ means the agent reads only what it needs for the current task. Content summaries in CLAUDE.md go stale; the actual docs are the source of truth.')">Check</button>
+    <div class="feedback" id="q7-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+
+  <div id="q8">
+    <p class="quiz-q">8. After the INC-004 Aurora connection exhaustion incident, the fix is to add RDS Proxy to the CDK stack. Where in the IDD document set should you also update the root cause analysis?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q8" value="a">The Intent Document — add a new success criterion about connection limits</label></li>
+      <li><label><input type="radio" name="q8" value="b">A new ADR documenting why RDS Proxy was added after initial deployment</label></li>
+      <li><label><input type="radio" name="q8" value="c">The OpenAPI spec — add a 503 response to all endpoints</label></li>
+      <li><label><input type="radio" name="q8" value:="d">No document update needed — the CDK code change speaks for itself</label></li>
+    </ul>
+    <button class="btn" onclick="check('q8','b','Correct. Write ADR-006 (or similar) explaining why RDS Proxy was added: the incident, the root cause (Lambda + RDS without connection pooling does not scale), and the decision. This prevents the next engineer from wondering "why is there an extra proxy layer?" and removing it as apparent over-engineering.')">Check</button>
+    <div class="feedback" id="q8-fb"></div>
+  </div>
+
+</div>
+
+<h2>Next Steps</h2>
+<div class="next-steps">
+  <h3>Where to go from here</h3>
+  <div class="ns-grid">
+    <div class="ns-item">
+      <strong>Build it</strong>
+      Write the spec package for one real Alpaca feature — not this classroom version — and bring it to production. The first real spec is when the methodology truly sticks.
+    </div>
+    <div class="ns-item">
+      <strong>Deepen SDD</strong>
+      Read <a href="https://swagger.io/specification/">OpenAPI 3.1 specification</a> fully. Understand <code>$ref</code>, <code>oneOf</code>, and <code>discriminator</code> — these matter for complex financial response types.
+    </div>
+    <div class="ns-item">
+      <strong>Agentic Engineering</strong>
+      Add a second AI agent (AWS Kiro, or a second Claude Code instance) and practice the "spec as handoff" pattern: one agent writes the spec; a second implements against it without reading the first's context.
+    </div>
+    <div class="ns-item">
+      <strong>AWS FSI Lens</strong>
+      Read the <a href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/welcome.html">AWS Financial Services Industry Lens</a> fully. Many decisions in this track — 7-year retention, append-only audit log, Secrets Manager — are directly grounded in it.
+    </div>
+  </div>
+</div>
+
+<div class="close-box">
+  <h3>Track Complete</h3>
+  <p>You have absorbed the full IDD methodology for financial web applications — from Intent Documents through Runbooks, with every document grounded in real Alpaca API context.</p>
+  <p>The cheat sheet above is the compressed residue of 10 lessons. Use it as a checklist for every feature you build.</p>
+  <p style="margin-top:1rem;font-size:.85rem;opacity:.75;">Ask your teacher anything, at any time. The methodology deepens in the building of it.</p>
+</div>
+
+<div class="ask-me"><strong>Ask your teacher anything.</strong> Want to go deeper on any lesson? Want to review your first real spec before building? Your teacher is here.</div>
+
+<div class="footer">
+  <p><a href="0009-runbook.html">← Lesson 9</a> &nbsp;·&nbsp; <a href="../reference/glossary.html">Glossary</a> &nbsp;·&nbsp; <a href="../reference/claude-md-template.html">CLAUDE.md template</a></p>
+</div>
+</div>
+<script>
+function check(qId,correct,explanation){
+  const sel=document.querySelector('input[name="'+qId+'"]:checked');
+  const fb=document.getElementById(qId+'-fb');
+  if(!sel){fb.textContent='Select an answer first.';fb.className='feedback wrong';fb.style.display='block';return;}
+  fb.textContent=sel.value===correct?'✓ '+explanation:'✗ Not quite. '+explanation;
+  fb.className='feedback '+(sel.value===correct?'correct':'wrong');
+  fb.style.display='block';
+}
+</script>
+</body>
+</html>

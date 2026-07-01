@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1 — What Is Intent-Driven Development?</title>
+<style>
+  :root {
+    --ink:     #1a1a1a;
+    --muted:   #5f6b7a;
+    --accent:  #1a4f8a;
+    --green:   #1a6e3c;
+    --red:     #8a1a1a;
+    --rule:    #d8dde4;
+    --bg:      #fafaf8;
+    --card:    #ffffff;
+    --code-bg: #f3f4f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--ink);
+    background: var(--bg);
+  }
+
+  /* Layout */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+
+  /* Header */
+  .lesson-meta {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-size: 2.1rem;
+    font-weight: normal;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin-bottom: 0.4rem;
+  }
+  .tagline {
+    color: var(--muted);
+    font-size: 1rem;
+    font-style: italic;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1.5rem;
+  }
+
+  /* Body */
+  h2 {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin: 2.8rem 0 0.8rem;
+  }
+  h3 {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin: 1.8rem 0 0.4rem;
+  }
+  p { margin-bottom: 1rem; }
+  ul, ol { margin: 0 0 1rem 1.4rem; }
+  li { margin-bottom: 0.4rem; }
+
+  /* Callout */
+  .callout {
+    background: var(--card);
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.2rem;
+    margin: 1.5rem 0;
+    font-size: 0.95rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout strong { color: var(--accent); }
+
+  /* Code / template blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    margin: 1rem 0 1.5rem;
+  }
+  code {
+    font-family: 'Courier New', monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+  }
+
+  /* Figure */
+  figure {
+    margin: 2rem 0;
+    padding: 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+  }
+  figcaption {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0.6rem;
+    text-align: center;
+  }
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0;
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 0.9rem;
+  }
+  .flow-box {
+    background: var(--accent);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .flow-arrow { color: var(--muted); font-size: 1.2rem; }
+
+  /* Quiz */
+  .quiz {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 2.5rem 0;
+  }
+  .quiz h2 { margin-top: 0; }
+  .quiz-q {
+    font-weight: bold;
+    margin-bottom: 1rem;
+  }
+  .options { list-style: none; margin: 0 0 0.8rem; padding: 0; }
+  .options li {
+    margin-bottom: 0.5rem;
+  }
+  .options label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    cursor: pointer;
+    padding: 0.5rem 0.7rem;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    font-size: 0.93rem;
+    transition: background 0.15s;
+  }
+  .options label:hover { background: #eef2ff; }
+  .options input[type=radio] { margin-top: 0.2rem; flex-shrink: 0; }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.55rem 1.3rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: 'Helvetica Neue', sans-serif;
+    margin-top: 0.5rem;
+  }
+  .btn:hover { background: #163e6e; }
+  .feedback {
+    margin-top: 0.8rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .feedback.correct { background: #d4edda; color: var(--green); border: 1px solid #b8dfc4; }
+  .feedback.wrong   { background: #fde8e8; color: var(--red);   border: 1px solid #f3c5c5; }
+
+  /* Source / citation */
+  .cite {
+    font-size: 0.8rem;
+    color: var(--muted);
+    vertical-align: super;
+  }
+  .cite a { color: var(--muted); }
+
+  /* Primary source */
+  .primary-source {
+    background: #f0f4ff;
+    border: 1px solid #c2d0ef;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 2rem 0;
+    font-size: 0.9rem;
+  }
+  .primary-source strong { color: var(--accent); }
+
+  /* Footer */
+  .footer {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .footer a { color: var(--accent); }
+  .ask-me {
+    background: #fffbea;
+    border: 1px solid #f0d060;
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="lesson-meta">Lesson 1 of ? &nbsp;·&nbsp; Intent-Driven Development &nbsp;·&nbsp; Financial Web App Track</div>
+  <h1>What Is Intent-Driven Development?</h1>
+  <p class="tagline">The methodology that replaces guesswork with purposeful documentation — and why it matters for financial software.</p>
+
+  <!-- ─── SECTION 1 ─── -->
+  <h2>The Problem IDD Solves</h2>
+
+  <p>Most software projects fail not because developers can't code, but because the team never agreed on <em>what</em> was being built or <em>why</em>. Requirements documents grow stale. User stories are too vague. By the time code ships, it solves a slightly different problem than the one the business needed.</p>
+
+  <p>For financial applications, this is especially costly. A miscommunication about how a portfolio value is calculated, or whether an order is cancelled-on-close vs. good-till-cancelled, can mean real money lost.</p>
+
+  <div class="callout">
+    <strong>IDD's core premise:</strong> Capture <em>intent</em> — the why and the what — before any implementation begins. Let the implementation details emerge during the build. Document what was actually built, not what was predicted.
+  </div>
+
+  <!-- ─── SECTION 2 ─── -->
+  <h2>The Three Phases</h2>
+
+  <figure>
+    <div class="flow">
+      <div class="flow-box">1. Align on Intent</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">2. Build to Learn</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">3. Document Reality</div>
+    </div>
+    <figcaption>The IDD lifecycle. Intent is set upfront; documentation reflects what was actually built — not what was predicted.</figcaption>
+  </figure>
+
+  <h3>Phase 1 — Align on Intent</h3>
+  <p>Before a single line of code is written, the team produces an <strong>Intent Document</strong>. It answers three questions:</p>
+  <ul>
+    <li><strong>Why</strong> does this feature need to exist? (business or user goal)</li>
+    <li><strong>What</strong> observable outcomes will tell us it works?</li>
+    <li><strong>What is out of scope</strong> for this iteration?</li>
+  </ul>
+  <p>This is deliberately lightweight. No wireframes required, no full data model — just aligned intent.<a class="cite" href="https://keyholesoftware.com/intent-driven-development-build-first-documentation/"><sup>[1]</sup></a></p>
+
+  <h3>Phase 2 — Build to Learn</h3>
+  <p>Implementation begins with the intent as the north star. Decisions are made iteratively. When you hit a fork (SQL vs NoSQL? REST vs WebSocket?) you record an <strong>Architecture Decision Record (ADR)</strong> capturing the options and the choice.</p>
+
+  <h3>Phase 3 — Document Reality</h3>
+  <p>After shipping, you write the <strong>build-first documentation</strong> — API docs, runbooks, data model — reflecting the system that actually exists. This is authoritative and trustworthy because it describes reality, not a prediction.<a class="cite" href="https://dev.to/copyleftdev/intent-driven-development-define-the-system-before-you-write-the-code-22pe"><sup>[2]</sup></a></p>
+
+  <!-- ─── SECTION 3 ─── -->
+  <h2>The Document Stack</h2>
+
+  <p>A mature IDD project for a financial web app produces this document stack:</p>
+
+  <figure>
+    <div style="font-family: 'Helvetica Neue', sans-serif; font-size: 0.88rem;">
+      <table style="width:100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background:#1a4f8a; color:#fff;">
+            <th style="padding:0.5rem 0.8rem; text-align:left;">Document</th>
+            <th style="padding:0.5rem 0.8rem; text-align:left;">Phase</th>
+            <th style="padding:0.5rem 0.8rem; text-align:left;">Financial App Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#f8f9fc;">
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;"><strong>Intent Document</strong></td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">Align</td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">"Portfolio Dashboard: Users need real-time P&amp;L visibility"</td>
+          </tr>
+          <tr>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;"><strong>Architecture Decision Record</strong></td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">Build</td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">"ADR-001: Use Alpaca WebSocket for live prices over REST polling"</td>
+          </tr>
+          <tr style="background:#f8f9fc;">
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;"><strong>API Design Doc</strong></td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">Build</td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">OpenAPI spec for /portfolio, /orders, /positions endpoints</td>
+          </tr>
+          <tr>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;"><strong>Security Intent Doc</strong></td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">Build</td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">Threat model, IAM roles, API key handling, audit log requirements</td>
+          </tr>
+          <tr style="background:#f8f9fc;">
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;"><strong>Data Model Doc</strong></td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">Build → Document</td>
+            <td style="padding:0.5rem 0.8rem; border-bottom:1px solid #e0e4ea;">Account, Position, Order, MarketDataSnapshot entities</td>
+          </tr>
+          <tr>
+            <td style="padding:0.5rem 0.8rem;"><strong>Runbook</strong></td>
+            <td style="padding:0.5rem 0.8rem;">Document</td>
+            <td style="padding:0.5rem 0.8rem;">How to deploy, roll back, and respond to market-hours incidents</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>The IDD document stack for a financial web application. Future lessons cover each document type in depth.</figcaption>
+  </figure>
+
+  <!-- ─── SECTION 4 ─── -->
+  <h2>Your First Intent Document — Template</h2>
+
+  <p>Here is the canonical template. Every Intent Document follows this structure. It fits on one page; if it doesn't, it's trying to do too much.</p>
+
+  <pre>
+# Intent: [Feature Name]
+Version: 0.1   Status: Draft   Date: YYYY-MM-DD
+Author: [Your Name]
+
+## Intent Statement
+[User/System] needs to [action] so that [outcome].
+
+## Context &amp; Motivation
+[2-3 sentences. Why now? What triggers this need?
+Link to relevant business goals or regulatory requirements.]
+
+## Success Criteria (Observable Outcomes)
+- [ ] [Specific, measurable thing that must be true when done]
+- [ ] [Another outcome — avoid implementation details]
+- [ ] [...]
+
+## Boundaries
+### In Scope
+- [What this feature covers]
+
+### Out of Scope
+- [Adjacent things explicitly excluded from this iteration]
+
+## Constraints
+- [Time, budget, technical, regulatory constraints]
+- [Dependencies: services, APIs, teams this relies on]
+
+## Open Questions
+- [ ] [Unresolved decision that blocks or shapes implementation]
+  Owner: [Name]   Due: YYYY-MM-DD
+</pre>
+
+  <h3>Financial App Example — Filled In</h3>
+
+  <pre>
+# Intent: Real-Time Portfolio Dashboard
+Version: 0.1   Status: Draft   Date: 2026-06-30
+Author: Liu
+
+## Intent Statement
+Alpaca account holders need to view their current portfolio value and
+position-level P&amp;L in real-time so that they can make informed trade
+decisions without switching to the Alpaca web app.
+
+## Context &amp; Motivation
+Current workflow requires users to open alpaca.markets to check positions.
+This interrupts trading flow. With Alpaca's WebSocket market data API, we
+can embed live prices directly in our dashboard.
+
+## Success Criteria
+- [ ] Dashboard loads current positions within 2 seconds of page open
+- [ ] Portfolio total value updates within 500ms of a price tick
+- [ ] P&amp;L column shows unrealised gain/loss per position, colour-coded
+- [ ] Works during market hours (9:30am–4:00pm ET, NYSE calendar)
+
+## Boundaries
+### In Scope
+- Display of current open positions and their market value
+- Real-time price updates via Alpaca WebSocket
+
+### Out of Scope
+- Historical P&amp;L charts (next iteration)
+- Options positions (equity only for v1)
+- Order placement from the dashboard
+
+## Constraints
+- Must use Alpaca paper trading API key (no real-money risk in dev)
+- Target: AWS Lambda + API Gateway or Azure Functions for the backend
+- Frontend: React (existing codebase preference)
+
+## Open Questions
+- [ ] Should we cache last price in Redis, or query Alpaca REST on each load?
+  Owner: Liu   Due: 2026-07-07
+- [ ] Do we need after-hours pricing support?
+  Owner: Liu   Due: 2026-07-07
+</pre>
+
+  <div class="callout">
+    <strong>Notice:</strong> This document says nothing about database schemas, API routes, or component trees. Those are implementation — they belong in Phase 2. The Intent Document is only about <em>why</em> and <em>what outcomes</em>.
+  </div>
+
+  <!-- ─── SECTION 5 — QUIZ ─── -->
+  <div class="quiz">
+    <h2>Check Your Understanding</h2>
+    <p style="font-size:0.9rem; color:var(--muted); margin-bottom:1.2rem;">Recall from memory before peeking back at the lesson.</p>
+
+    <!-- Q1 -->
+    <div class="quiz-block" id="q1">
+      <p class="quiz-q">1. In IDD, when is the "build-first documentation" (runbooks, API docs) written?</p>
+      <ul class="options">
+        <li><label><input type="radio" name="q1" value="a"> Before any code is written, to align the team</label></li>
+        <li><label><input type="radio" name="q1" value="b"> After the feature ships, describing what was actually built</label></li>
+        <li><label><input type="radio" name="q1" value="c"> During sprint planning, as acceptance criteria</label></li>
+        <li><label><input type="radio" name="q1" value="d"> Never — IDD is a no-documentation methodology</label></li>
+      </ul>
+      <button class="btn" onclick="check('q1','b','After shipping — build-first documentation captures reality, not predictions. This is what makes it trustworthy.')">Check</button>
+      <div class="feedback" id="q1-fb"></div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--rule); margin:1.5rem 0;">
+
+    <!-- Q2 -->
+    <div class="quiz-block" id="q2">
+      <p class="quiz-q">2. Which of these belongs in an Intent Document for a portfolio dashboard feature?</p>
+      <ul class="options">
+        <li><label><input type="radio" name="q2" value="a"> The PostgreSQL table schema for positions</label></li>
+        <li><label><input type="radio" name="q2" value="b"> The React component tree for the dashboard</label></li>
+        <li><label><input type="radio" name="q2" value="c"> "Portfolio total value updates within 500ms of a price tick"</label></li>
+        <li><label><input type="radio" name="q2" value="d"> The AWS Lambda function handler code</label></li>
+      </ul>
+      <button class="btn" onclick="check('q2','c','Correct. Success criteria are observable outcomes — not implementation details. Schema, component trees, and code belong in Phase 2.')">Check</button>
+      <div class="feedback" id="q2-fb"></div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--rule); margin:1.5rem 0;">
+
+    <!-- Q3 -->
+    <div class="quiz-block" id="q3">
+      <p class="quiz-q">3. An Architecture Decision Record (ADR) is written during which IDD phase?</p>
+      <ul class="options">
+        <li><label><input type="radio" name="q3" value="a"> Phase 1 — Align on Intent</label></li>
+        <li><label><input type="radio" name="q3" value="b"> Phase 2 — Build to Learn</label></li>
+        <li><label><input type="radio" name="q3" value="c"> Phase 3 — Document Reality</label></li>
+        <li><label><input type="radio" name="q3" value="d"> Before Phase 1, as pre-architecture</label></li>
+      </ul>
+      <button class="btn" onclick="check('q3','b','Correct. ADRs are written during the build phase when a fork-in-the-road decision is made (e.g., WebSocket vs REST). They capture the option chosen and why.')">Check</button>
+      <div class="feedback" id="q3-fb"></div>
+    </div>
+  </div>
+
+  <!-- ─── PRIMARY SOURCE ─── -->
+  <div class="primary-source">
+    <strong>Recommended primary source for this lesson:</strong><br>
+    <a href="https://keyholesoftware.com/intent-driven-development-build-first-documentation/">Intent-Driven Development: A Modern SDLC for AI-Accelerated Teams</a> — Keyhole Software.<br>
+    Read the "three phases" section and the build-first documentation explanation. Takes ~8 minutes.
+  </div>
+
+  <!-- ─── WHAT'S NEXT ─── -->
+  <h2>What's Next</h2>
+  <p><strong>Lesson 2</strong> will go deep on <strong>Architecture Decision Records (ADRs)</strong> — the document you write every time you hit a technical fork. You'll write a real ADR for the AWS vs Azure decision for your financial app backend.</p>
+
+  <div class="ask-me">
+    <strong>Ask your teacher anything.</strong> Unclear on any concept above? Want to try writing your own Intent Document and get feedback? Not sure how IDD differs from Agile user stories? Type a follow-up and your teacher will help immediately.
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <div class="footer">
+    <p>References:</p>
+    <ol style="margin-left:1.2rem; margin-top:0.5rem;">
+      <li><a href="https://keyholesoftware.com/intent-driven-development-build-first-documentation/">Keyhole Software — Intent-Driven Development: A Modern SDLC for AI-Accelerated Teams</a></li>
+      <li><a href="https://dev.to/copyleftdev/intent-driven-development-define-the-system-before-you-write-the-code-22pe">DEV Community — Intent-Driven Development: Define the System Before You Write the Code</a></li>
+      <li><a href="https://medium.com/@visrow/what-is-intent-driven-development-ffacc3bcfe65">Medium — What is Intent Driven Development?</a></li>
+      <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html">AWS — Financial Services Industry Lens</a></li>
+    </ol>
+    <p style="margin-top:1rem;">
+      <a href="../reference/glossary.html">Glossary</a> &nbsp;·&nbsp;
+      Lesson 1 of the Intent-Driven Development for Financial Web Apps track
+    </p>
+  </div>
+
+</div>
+
+<script>
+function check(qId, correct, explanation) {
+  const selected = document.querySelector('input[name="' + qId + '"]:checked');
+  const fb = document.getElementById(qId + '-fb');
+  if (!selected) { fb.textContent = 'Select an answer first.'; fb.className = 'feedback wrong'; fb.style.display = 'block'; return; }
+  if (selected.value === correct) {
+    fb.textContent = '✓ Correct. ' + explanation;
+    fb.className = 'feedback correct';
+  } else {
+    fb.textContent = '✗ Not quite. ' + explanation;
+    fb.className = 'feedback wrong';
+  }
+  fb.style.display = 'block';
+}
+</script>
+</body>
+</html>

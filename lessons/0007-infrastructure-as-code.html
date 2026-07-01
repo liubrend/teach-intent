@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7 — Infrastructure as Code (AWS CDK)</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#5f6b7a;--accent:#1a4f8a;--green:#1a6e3c;--amber:#7a5200;--red:#8a1a1a;--rule:#d8dde4;--bg:#fafaf8;--card:#fff;--code-bg:#f3f4f6;--aws:#ff9900;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:17px;line-height:1.75;color:var(--ink);background:var(--bg);}
+  .page{max-width:900px;margin:0 auto;padding:3rem 2rem 6rem;}
+  .lesson-meta{font-family:'Helvetica Neue',sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.5rem;}
+  h1{font-size:2.1rem;font-weight:normal;letter-spacing:-.02em;line-height:1.25;margin-bottom:.4rem;}
+  .tagline{color:var(--muted);font-size:1rem;font-style:italic;margin-bottom:2.5rem;border-bottom:1px solid var(--rule);padding-bottom:1.5rem;}
+  h2{font-family:'Helvetica Neue',sans-serif;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:2.8rem 0 .8rem;}
+  h3{font-size:1.05rem;font-weight:bold;margin:1.8rem 0 .4rem;}
+  p{margin-bottom:1rem;}ul,ol{margin:0 0 1rem 1.4rem;}li{margin-bottom:.4rem;}a{color:var(--accent);}
+  .callout{background:var(--card);border-left:4px solid var(--accent);padding:1rem 1.2rem;margin:1.5rem 0;font-size:.95rem;border-radius:0 4px 4px 0;}
+  .callout strong{color:var(--accent);}
+  .warn{background:#fffbea;border-left:4px solid #e6b800;padding:1rem 1.2rem;margin:1.5rem 0;font-size:.93rem;border-radius:0 4px 4px 0;}
+  .ai-context{background:#f0f4ff;border:1px solid #c2d0ef;border-radius:6px;padding:1rem 1.2rem;margin:1.5rem 0;font-size:.9rem;}
+  .ai-context strong{color:var(--accent);}
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1rem 1.2rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:.82rem;line-height:1.6;margin:.8rem 0 1.5rem;}
+  code{font-family:'Courier New',monospace;font-size:.88em;background:var(--code-bg);padding:.1em .3em;border-radius:3px;}
+  .adr-ref{display:inline-block;font-family:'Helvetica Neue',sans-serif;font-size:.7rem;font-weight:700;background:#e8f0fe;color:var(--accent);padding:.1rem .45rem;border-radius:3px;margin-left:.3rem;}
+  .resource-table{width:100%;border-collapse:collapse;font-size:.84rem;font-family:'Helvetica Neue',sans-serif;margin:.8rem 0 1.5rem;}
+  .resource-table th{padding:.45rem .8rem;text-align:left;background:var(--accent);color:#fff;font-size:.78rem;}
+  .resource-table td{padding:.45rem .8rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+  .resource-table tr:nth-child(even) td{background:#f8f9fc;}
+  .resource-table tr:last-child td{border-bottom:none;}
+  .quiz{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:2.5rem 0;}
+  .quiz h2{margin-top:0;}
+  .quiz-q{font-weight:bold;margin-bottom:1rem;font-size:.97rem;}
+  .options{list-style:none;margin:0 0 .8rem;padding:0;}
+  .options li{margin-bottom:.5rem;}
+  .options label{display:flex;align-items:flex-start;gap:.6rem;cursor:pointer;padding:.5rem .7rem;border-radius:4px;border:1px solid var(--rule);background:var(--bg);font-size:.92rem;transition:background .15s;}
+  .options label:hover{background:#eef2ff;}
+  .options input[type=radio]{margin-top:.25rem;flex-shrink:0;}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;padding:.55rem 1.3rem;border-radius:4px;cursor:pointer;font-size:.9rem;font-family:'Helvetica Neue',sans-serif;margin-top:.5rem;}
+  .btn:hover{background:#163e6e;}
+  .feedback{margin-top:.8rem;padding:.6rem .9rem;border-radius:4px;font-size:.9rem;display:none;}
+  .feedback.correct{background:#d4edda;color:var(--green);border:1px solid #b8dfc4;}
+  .feedback.wrong{background:#fde8e8;color:var(--red);border:1px solid #f3c5c5;}
+  .quiz-sep{border:none;border-top:1px solid var(--rule);margin:1.5rem 0;}
+  .primary-source{background:#f0f4ff;border:1px solid #c2d0ef;border-radius:6px;padding:1rem 1.2rem;margin:2rem 0;font-size:.9rem;}
+  .primary-source strong{color:var(--accent);}
+  .ask-me{background:#fffbea;border:1px solid #f0d060;border-radius:6px;padding:.8rem 1rem;margin:1rem 0;font-size:.88rem;}
+  .cite{font-size:.8rem;color:var(--muted);vertical-align:super;}
+  .footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted);}
+  .footer ol{margin-left:1.2rem;margin-top:.5rem;}li{margin-bottom:.3rem;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="lesson-meta">Lesson 7 of 10 &nbsp;·&nbsp; Intent-Driven Development &nbsp;·&nbsp; Financial Web App Track</div>
+<h1>Infrastructure as Code</h1>
+<p class="tagline">The document that deploys your architecture — version-controlled, reviewable, and grounded in every ADR you've written.</p>
+
+<h2>Why IaC Is a Spec Document</h2>
+<p>After five spec documents and a CLAUDE.md, there is still a gap: no document tells the cloud what infrastructure to create. Click-ops (creating resources manually in the AWS Console) is the equivalent of writing code without version control. It's invisible, unrepeatable, and impossible to review in a PR.</p>
+<p>Infrastructure as Code closes the gap. Your CDK stack is the IDD document for infrastructure — version-controlled, reviewed as code, and directly traceable to your ADRs.<a class="cite" href="https://docs.aws.amazon.com/cdk/v2/guide/home.html"><sup>[1]</sup></a></p>
+
+<div class="callout">
+  <strong>In IDD terms:</strong> IaC is built artefact, not a spec document — it lives in <code>infra/cdk/</code>, not <code>docs/</code>. But every resource in the CDK stack should reference the ADR that motivated it via a comment. ADR traceability in code prevents future engineers from deleting "unused" infrastructure that exists for a compliance reason.
+</div>
+
+<h2>CDK Concepts in 90 Seconds</h2>
+<ul>
+  <li><strong>App</strong> — the root CDK object; contains one or more Stacks</li>
+  <li><strong>Stack</strong> — a deployable unit; becomes one CloudFormation stack</li>
+  <li><strong>Construct</strong> — a reusable cloud resource pattern (L1 = raw CFN, L2 = opinionated defaults, L3 = multi-resource patterns)</li>
+  <li><strong>Context</strong> — environment-specific values passed at deploy time (<code>--context env=staging</code>)</li>
+  <li><strong>Synth</strong> — <code>cdk synth</code> compiles CDK Python into a CloudFormation template you can review before deploying</li>
+</ul>
+
+<h2>Resource Map — ADR Traceability</h2>
+<table class="resource-table">
+  <thead><tr><th>AWS Resource</th><th>CDK Construct</th><th>Grounded in</th></tr></thead>
+  <tbody>
+    <tr><td>Lambda functions (portfolio, orders)</td><td><code>aws_lambda.Function</code></td><td><span class="adr-ref">ADR-001</span> AWS backend</td></tr>
+    <tr><td>API Gateway HTTP + WebSocket</td><td><code>aws_apigatewayv2</code></td><td><span class="adr-ref">ADR-001</span> <span class="adr-ref">ADR-002</span> WebSocket</td></tr>
+    <tr><td>Cognito User Pool</td><td><code>aws_cognito.UserPool</code></td><td><span class="adr-ref">ADR-003</span> Auth</td></tr>
+    <tr><td>Secrets Manager secret</td><td><code>aws_secretsmanager.Secret</code></td><td>Security Intent §4</td></tr>
+    <tr><td>Aurora Serverless v2 (PostgreSQL)</td><td><code>aws_rds.DatabaseCluster</code></td><td><span class="adr-ref">ADR-004</span> Primary DB</td></tr>
+    <tr><td>DynamoDB table (price cache)</td><td><code>aws_dynamodb.Table</code></td><td><span class="adr-ref">ADR-004</span> Ephemeral cache</td></tr>
+    <tr><td>WAF WebACL</td><td><code>aws_wafv2.CfnWebACL</code></td><td>Security Intent §STRIDE-D</td></tr>
+    <tr><td>CloudWatch Log Group (audit)</td><td><code>aws_logs.LogGroup</code></td><td>Security Intent §STRIDE-R, 7yr retention</td></tr>
+    <tr><td>KMS Key</td><td><code>aws_kms.Key</code></td><td>Security Intent §Controls</td></tr>
+  </tbody>
+</table>
+
+<h2>Worked CDK Stack</h2>
+<p>Below is the core <code>FinAppStack</code>. Notice how each resource comment names the ADR or doc that motivated it — this is the traceability pattern.</p>
+
+<pre>
+# infra/cdk/fin_app/fin_app_stack.py
+from aws_cdk import (
+    Stack, Duration, RemovalPolicy,
+    aws_lambda as _lambda,
+    aws_apigatewayv2 as apigw,
+    aws_cognito as cognito,
+    aws_secretsmanager as sm,
+    aws_rds as rds,
+    aws_dynamodb as ddb,
+    aws_logs as logs,
+    aws_kms as kms,
+    aws_iam as iam,
+)
+from constructs import Construct
+
+class FinAppStack(Stack):
+    def __init__(self, scope: Construct, id: str, env_name: str, **kwargs):
+        super().__init__(scope, id, **kwargs)
+
+        # ── KMS key (Security Intent: encrypt secrets + logs) ──────────────
+        key = kms.Key(self, "FinAppKey",
+            enable_key_rotation=True,
+            description="FinApp CMK — used by Secrets Manager and CloudWatch Logs",
+        )
+
+        # ── Audit log group (Security Intent §STRIDE-R, 7-year retention) ──
+        audit_logs = logs.LogGroup(self, "AuditLogs",
+            log_group_name=f"/finapp/{env_name}/audit",
+            retention=logs.RetentionDays.TEN_YEARS,  # exceeds 7yr FSI requirement
+            encryption_key=key,
+            removal_policy=RemovalPolicy.RETAIN,     # never deleted even on stack destroy
+        )
+
+        # ── Secrets Manager (Security Intent §STRIDE-I, no env vars) ───────
+        alpaca_secret = sm.Secret(self, "AlpacaKeys",
+            secret_name=f"alpaca/finapp/{env_name}/keys",
+            description="Alpaca API key + secret key. Rotated every 90 days.",
+            encryption_key=key,
+        )
+
+        # ── Cognito User Pool (ADR-003: auth strategy) ────────────────────
+        user_pool = cognito.UserPool(self, "UserPool",
+            user_pool_name=f"finapp-{env_name}",
+            self_sign_up_enabled=False,       # invite-only for v1
+            password_policy=cognito.PasswordPolicy(
+                min_length=12,
+                require_uppercase=True,
+                require_symbols=True,
+            ),
+            account_recovery=cognito.AccountRecovery.EMAIL_ONLY,
+        )
+        user_pool_client = user_pool.add_client("WebClient",
+            auth_flows=cognito.AuthFlow(user_password=True, user_srp=True),
+            access_token_validity=Duration.hours(1),   # 1h lifetime per Security Intent
+            id_token_validity=Duration.hours(1),
+        )
+
+        # ── DynamoDB price cache (ADR-004: ephemeral, no joins) ───────────
+        price_cache = ddb.Table(self, "PriceCache",
+            table_name=f"finapp-{env_name}-price-cache",
+            partition_key=ddb.Attribute(name="pk", type=ddb.AttributeType.STRING),
+            billing_mode=ddb.BillingMode.PAY_PER_REQUEST,
+            time_to_live_attribute="ttl",   # auto-expire after market close
+            removal_policy=RemovalPolicy.DESTROY,
+        )
+
+        # ── Lambda execution role (Security Intent: least-privilege) ──────
+        lambda_role = iam.Role(self, "LambdaRole",
+            assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),
+            managed_policies=[
+                iam.ManagedPolicy.from_aws_managed_policy_name(
+                    "service-role/AWSLambdaBasicExecutionRole"),
+            ],
+        )
+        # Grant ONLY what's needed — specific secret ARN, not wildcard
+        alpaca_secret.grant_read(lambda_role)
+        price_cache.grant_read_write(lambda_role)
+
+        # ── Lambda: portfolio handler ─────────────────────────────────────
+        portfolio_fn = _lambda.Function(self, "PortfolioFn",
+            runtime=_lambda.Runtime.PYTHON_3_12,
+            handler="handler.lambda_handler",
+            code=_lambda.Code.from_asset("src/backend/lambda/portfolio",
+                bundling=_lambda.BundlingOptions(
+                    image=_lambda.Runtime.PYTHON_3_12.bundling_image,
+                    command=["bash","-c",
+                        "pip install -r requirements.txt -t /asset-output && cp -r . /asset-output"],
+                )),
+            role=lambda_role,
+            environment={
+                "SECRET_ARN": alpaca_secret.secret_arn,
+                "PRICE_CACHE_TABLE": price_cache.table_name,
+                "ENV_NAME": env_name,
+                # NOTE: no Alpaca keys here — retrieved from Secrets Manager at runtime
+            },
+            timeout=Duration.seconds(29),   # API GW hard limit is 30s
+            memory_size=256,
+            log_group=audit_logs,
+        )
+
+        # ── API Gateway (ADR-001, ADR-002: WebSocket for live prices) ─────
+        http_api = apigw.HttpApi(self, "HttpApi",
+            api_name=f"finapp-{env_name}",
+            cors_preflight=apigw.CorsPreflightOptions(
+                allow_origins=["https://app.finapp.example.com"],
+                allow_methods=[apigw.CorsHttpMethod.GET, apigw.CorsHttpMethod.POST,
+                               apigw.CorsHttpMethod.DELETE, apigw.CorsHttpMethod.OPTIONS],
+                allow_headers=["Authorization","Content-Type","Idempotency-Key"],
+            ),
+        )
+</pre>
+
+<h2>Environment Separation Pattern</h2>
+<p>Never share infrastructure between staging and production. Pass <code>env_name</code> at deploy time so every resource name is environment-scoped:</p>
+<pre>
+# app.py
+import aws_cdk as cdk
+from fin_app.fin_app_stack import FinAppStack
+
+app = cdk.App()
+env_name = app.node.try_get_context("env") or "staging"
+
+FinAppStack(app, f"FinApp-{env_name.capitalize()}",
+    env_name=env_name,
+    env=cdk.Environment(account="123456789012", region="us-east-1"),
+)
+app.synth()
+</pre>
+<pre>
+# Deploy to staging
+cdk deploy --context env=staging
+
+# Deploy to production (requires explicit confirmation)
+cdk deploy --context env=prod
+</pre>
+
+<div class="warn">
+  <strong>Always run <code>cdk diff</code> before <code>cdk deploy</code> in production.</strong> CDK diff shows exactly which resources will be created, modified, or destroyed — the equivalent of <code>git diff</code> before a merge. A surprise destruction of an Aurora cluster is unrecoverable.
+</div>
+
+<div class="ai-context">
+  <strong>Agentic note:</strong> When you ask Claude Code to "add the SNS topic for price alerts", it reads CLAUDE.md → finds <code>infra/cdk/</code> → reads the existing stack → adds the new construct following the same IAM least-privilege and KMS encryption patterns already established. The CDK stack itself is part of the spec context the agent respects.
+</div>
+
+<div class="quiz">
+  <h2>Check Your Understanding</h2>
+  <p style="font-size:.9rem;color:var(--muted);margin-bottom:1.2rem;">Recall from memory.</p>
+  <div id="q1">
+    <p class="quiz-q">1. A CDK resource comment reads <code># ADR-004: Aurora Serverless v2 chosen over DynamoDB for ACID transactions</code>. What is the purpose of this comment?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q1" value="a">It explains how Aurora works to developers unfamiliar with AWS</label></li>
+      <li><label><input type="radio" name="q1" value="b">It provides ADR traceability — a future engineer can find the reasoning before changing or deleting this resource</label></li>
+      <li><label><input type="radio" name="q1" value="c">It is required syntax for AWS CDK to recognise the resource type</label></li>
+      <li><label><input type="radio" name="q1" value="d">It generates documentation automatically in AWS Config</label></li>
+    </ul>
+    <button class="btn" onclick="check('q1','b','Correct. Without this comment, a future engineer sees an expensive Aurora cluster and wonders if it can be replaced with cheaper DynamoDB. The ADR reference tells them: this decision was deliberately made for ACID transaction reasons. They can read ADR-004 before changing anything.')">Check</button>
+    <div class="feedback" id="q1-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+  <div id="q2">
+    <p class="quiz-q">2. Why does the Lambda execution role use <code>alpaca_secret.grant_read(lambda_role)</code> instead of a wildcard <code>secretsmanager:GetSecretValue</code> on <code>"Resource": "*"</code>?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q2" value="a">CDK's <code>grant_read</code> method is simply the idiomatic way to write this and generates the same policy</label></li>
+      <li><label><input type="radio" name="q2" value="b">It implements the least-privilege principle from the Security Intent — restricting the Lambda to read only this specific secret ARN, not all secrets in the account</label></li>
+      <li><label><input type="radio" name="q2" value="c">Wildcard policies are not valid CloudFormation syntax</label></li>
+      <li><label><input type="radio" name="q2" value="d">The grant_read method also configures automatic secret rotation</label></li>
+    </ul>
+    <button class="btn" onclick="check('q2','b','Correct. grant_read() generates an IAM policy that scopes GetSecretValue to the exact ARN of alpaca_secret only. This is the least-privilege control from the Security Intent Document — a compromised Lambda cannot exfiltrate any other secret in the account.')">Check</button>
+    <div class="feedback" id="q2-fb"></div>
+  </div>
+  <hr class="quiz-sep">
+  <div id="q3">
+    <p class="quiz-q">3. What should you run before every production <code>cdk deploy</code> and why?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q3" value="a"><code>cdk bootstrap</code> — to re-initialise the CDK toolkit stack</label></li>
+      <li><label><input type="radio" name="q3" value="b"><code>cdk synth</code> only — synthesising to CloudFormation is sufficient validation</label></li>
+      <li><label><input type="radio" name="q3" value="c"><code>cdk diff</code> — to see exactly which resources will be created, modified, or destroyed before changes are applied</label></li>
+      <li><label><input type="radio" name="q3" value="d"><code>cdk doctor</code> — to check for dependency conflicts</label></li>
+    </ul>
+    <button class="btn" onclick="check('q3','c','Correct. cdk diff is the infrastructure equivalent of git diff before a merge. It shows the exact change set — additions, modifications, replacements, and especially deletions. A resource marked for replacement (destroy + recreate) or deletion in production must be reviewed consciously, not discovered after the fact.')">Check</button>
+    <div class="feedback" id="q3-fb"></div>
+  </div>
+</div>
+
+<div class="primary-source">
+  <strong>Recommended primary source:</strong><br>
+  <a href="https://docs.aws.amazon.com/cdk/v2/guide/home.html">AWS CDK Developer Guide v2</a> — read "Concepts" (App, Stack, Constructs) and "Best practices". Takes ~15 minutes. The best practices page directly maps to the patterns in this lesson.
+</div>
+
+<h2>What's Next</h2>
+<p><strong>Lesson 8</strong> covers testing the spec — how to verify that implementation actually matches the OpenAPI contract, and how to ground tests in Intent Document success criteria.</p>
+
+<div class="ask-me"><strong>Ask your teacher anything.</strong> Want to see the full Aurora Serverless v2 CDK construct? Unsure how CDK handles environment secrets? Your teacher is here.</div>
+
+<div class="footer">
+  <ol>
+    <li><a href="https://docs.aws.amazon.com/cdk/v2/guide/home.html">AWS CDK Developer Guide v2</a></li>
+    <li><a href="https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html">AWS CDK Best Practices</a></li>
+  </ol>
+  <p style="margin-top:1rem;"><a href="0006-project-structure-and-claude-md.html">← Lesson 6</a> &nbsp;·&nbsp; <a href="../reference/glossary.html">Glossary</a></p>
+</div>
+</div>
+<script>
+function check(qId,correct,explanation){
+  const sel=document.querySelector('input[name="'+qId+'"]:checked');
+  const fb=document.getElementById(qId+'-fb');
+  if(!sel){fb.textContent='Select an answer first.';fb.className='feedback wrong';fb.style.display='block';return;}
+  fb.textContent=sel.value===correct?'✓ '+explanation:'✗ Not quite. '+explanation;
+  fb.className='feedback '+(sel.value===correct?'correct':'wrong');
+  fb.style.display='block';
+}
+</script>
+</body>
+</html>

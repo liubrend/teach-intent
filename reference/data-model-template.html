@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Model Document Template</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#5a5a5a;--accent:#1a4f8a;--rule:#d0d0d0;--bg:#fafaf8;--code-bg:#f3f4f6;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Georgia',serif;font-size:15px;line-height:1.7;color:var(--ink);background:var(--bg);max-width:820px;margin:0 auto;padding:3rem 2rem 6rem;}
+  h1{font-size:1.7rem;letter-spacing:-0.02em;margin-bottom:0.2rem;}
+  .sub{color:var(--muted);font-size:0.85rem;font-style:italic;margin-bottom:2rem;}
+  h2{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin:2.5rem 0 0.7rem;border-bottom:1px solid var(--rule);padding-bottom:0.3rem;}
+  pre{background:var(--code-bg);border:1px solid var(--rule);border-radius:4px;padding:1.1rem 1.3rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:0.83rem;line-height:1.6;margin:0.5rem 0 1.5rem;}
+  .note{background:#f0f4ff;border-left:3px solid var(--accent);padding:0.7rem 1rem;margin:1rem 0;font-size:0.88rem;border-radius:0 4px 4px 0;}
+  .back{margin-top:3rem;font-size:0.82rem;color:var(--muted);}
+  .back a{color:var(--accent);}
+</style>
+</head>
+<body>
+<h1>Data Model Document Template</h1>
+<p class="sub">One document per service or bounded context · Markdown in <code>docs/data-model/</code> · Written before schema migrations</p>
+
+<h2>Blank Template (Markdown)</h2>
+<pre>
+# Data Model: [Service / Feature Name]
+Version: 0.1   Status: Draft   Date: YYYY-MM-DD
+Author: [Name]
+
+## Purpose
+[1-2 sentences. What domain does this data model cover?
+Which features depend on it?]
+
+## Storage Technology Decision
+| Store | Technology | Rationale | ADR |
+|---|---|---|---|
+| [Primary store] | [e.g. RDS Aurora PostgreSQL] | [e.g. ACID, relational joins, DECIMAL type] | ADR-NNN |
+| [Cache / ephemeral] | [e.g. DynamoDB] | [e.g. write-heavy, no joins, schema-less] | ADR-NNN |
+
+## Entities
+
+### [EntityName]
+[1 sentence: what this entity represents.]
+
+| Field | Type | Constraints | Notes |
+|---|---|---|---|
+| id | UUID | PK, NOT NULL | Generated server-side |
+| [field] | [SQL type] | [constraints] | [notes] |
+
+**Indexes:**
+- PK: `id`
+- [index_name]: `(field1, field2)` — [query this supports]
+
+### [EntityName2]
+...
+
+## Relationships
+[Use text notation:]
+User 1──< AlpacaAccount   (one user has one Alpaca account)
+Order >──1 User           (many orders belong to one user)
+AuditEvent >──1 Order     (many audit events per order)
+
+## Financial Precision Rules
+- Monetary amounts: DECIMAL(19, 4) — never FLOAT or DOUBLE
+- Share quantities: DECIMAL(19, 8) — supports fractional shares
+- Percentages: DECIMAL(10, 6) — stores as fraction (0.028100 = 2.81%)
+- Prices: DECIMAL(19, 4) — four decimal places for sub-penny trading
+
+## Key Design Decisions
+- [Decision made and why — cross-reference ADR if significant enough]
+
+## Out of Scope
+- [Adjacent data not covered by this model]
+</pre>
+
+<div class="note">
+  <strong>Never use FLOAT for money.</strong> IEEE 754 float cannot represent <code>0.1</code> exactly. Use <code>DECIMAL(19,4)</code> in SQL (PostgreSQL <code>NUMERIC</code>). In Python use the <code>decimal.Decimal</code> type, never <code>float</code>.
+</div>
+
+<p class="back">
+  <a href="../lessons/0005-data-model-document.html">← Lesson 5: Data Model Document</a> &nbsp;·&nbsp;
+  <a href="glossary.html">Glossary</a>
+</p>
+</body>
+</html>

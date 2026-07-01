@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDD Glossary — Financial Web App</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --muted: #5a5a5a;
+    --accent: #1a4f8a;
+    --rule: #d0d0d0;
+    --bg: #fafaf8;
+    --highlight: #f0f4ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', serif;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+  h1 { font-size: 1.8rem; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 2.5rem; font-style: italic; }
+  h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 2.5rem 0 1rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.3rem; }
+  dl { display: grid; grid-template-columns: 1fr; gap: 0; }
+  dt {
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-top: 1.2rem;
+  }
+  dd {
+    margin-left: 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+    border-left: 3px solid var(--rule);
+    padding-left: 1rem;
+    margin-top: 0.2rem;
+  }
+  dd .example {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.88rem;
+  }
+  .back { margin-top: 3rem; font-size: 0.85rem; color: var(--muted); }
+  .back a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<h1>IDD Glossary</h1>
+<p class="subtitle">Intent-Driven Development · Financial Web Application Context · Updated 2026-06-30</p>
+
+<h2>Core Methodology</h2>
+<dl>
+  <dt>Intent</dt>
+  <dd>A clear, human-readable statement of <em>what</em> should exist and <em>why</em> it matters — before any implementation decision is made. Intent does not prescribe the how.
+    <span class="example">Example: "Users must be able to view their real-time portfolio value so they can make informed trade decisions."</span>
+  </dd>
+
+  <dt>Intent Document (ID)</dt>
+  <dd>The primary artefact of IDD. A structured document capturing the intent, outcomes, boundaries, and constraints for a feature or system. Replaces traditional heavy PRDs or vague user stories.</dd>
+
+  <dt>Intent-Driven Development (IDD)</dt>
+  <dd>A software development methodology where humans define what should exist and why, while implementation details (the how) are resolved during build. Documentation is captured after or during delivery, not predicted upfront.</dd>
+
+  <dt>Immutable Skeleton</dt>
+  <dd>The machine-readable or human-readable specification skeleton written before any executable code. Defines the shape of the system (APIs, data contracts, acceptance criteria) that implementation must satisfy.</dd>
+
+  <dt>Spec / Specification</dt>
+  <dd>A concrete, verifiable description of system behaviour. A spec is more detailed than an intent — it describes exact inputs, outputs, and edge cases. Specs are derived from Intents.</dd>
+
+  <dt>Build-First Documentation</dt>
+  <dd>The IDD practice of writing formal documentation <em>after</em> a feature ships, capturing what was actually built rather than what was predicted. Contrasted with upfront "waterfall" documentation.</dd>
+
+  <dt>Zone of Intent</dt>
+  <dd>The bounded scope of a single Intent Document — what is in and out of scope. Prevents scope creep and keeps intent statements actionable.</dd>
+</dl>
+
+<h2>Document Types</h2>
+<dl>
+  <dt>Intent Statement</dt>
+  <dd>Single-sentence or short-paragraph articulation of purpose. The atomic unit of intent.
+    <span class="example">Format: "[User/System] needs to [action] so that [outcome]."</span>
+  </dd>
+
+  <dt>Architecture Decision Record (ADR)</dt>
+  <dd>A short document capturing a single architectural decision, its context, options considered, and the chosen option with rationale. ADRs are the "why" record for technical choices.</dd>
+
+  <dt>API Design Document</dt>
+  <dd>Specifies the contract between services: endpoints, request/response schemas, authentication, error codes. Written before implementation (design-first / spec-first approach).</dd>
+
+  <dt>Data Model Document</dt>
+  <dd>Captures the entities, relationships, and constraints of the system's data. For financial apps: accounts, positions, orders, transactions, market data.</dd>
+
+  <dt>Security Intent Document</dt>
+  <dd>Documents the security posture, threat model, access control design, and compliance requirements for a system. Especially critical for financial applications.</dd>
+
+  <dt>Runbook</dt>
+  <dd>Operational documentation describing how to operate, monitor, and recover a running system. Produced post-build (build-first documentation).</dd>
+</dl>
+
+<h2>Financial Domain Terms</h2>
+<dl>
+  <dt>Order Management System (OMS)</dt>
+  <dd>The subsystem responsible for creating, routing, and tracking trade orders. In Alpaca context: interfaces with Alpaca's order API.</dd>
+
+  <dt>Portfolio Service</dt>
+  <dd>Tracks current holdings, unrealised P&amp;L, and historical performance per account.</dd>
+
+  <dt>Market Data Feed</dt>
+  <dd>Real-time or delayed stream of price, volume, and quote data for financial instruments. Alpaca provides WebSocket and REST feeds.</dd>
+
+  <dt>Position</dt>
+  <dd>The current holding of a security: quantity, average cost, current market value, unrealised gain/loss.</dd>
+
+  <dt>Alpaca API</dt>
+  <dd>The brokerage API used in this project. Provides order management, account data, market data, and streaming events. Base URL: api.alpaca.markets.</dd>
+</dl>
+
+<h2>Cloud Architecture Terms</h2>
+<dl>
+  <dt>AWS Well-Architected Framework</dt>
+  <dd>Six-pillar framework for evaluating cloud architectures: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, Sustainability.</dd>
+
+  <dt>Financial Services Industry Lens (AWS)</dt>
+  <dd>AWS extension of Well-Architected with guidance specific to financial institutions: Security by Design, audit trails, data residency.</dd>
+
+  <dt>Infrastructure as Code (IaC)</dt>
+  <dd>The practice of defining cloud infrastructure in version-controlled code files (Terraform, CloudFormation, Bicep). Required for reproducible, auditable financial deployments.</dd>
+
+  <dt>IAM (Identity and Access Management)</dt>
+  <dd>Cloud-native access control. All services, users, and roles are granted least-privilege permissions. Critical security control in financial apps.</dd>
+</dl>
+
+<p class="back"><a href="../lessons/0001-idd-overview.html">← Lesson 1: IDD Overview</a></p>
+</body>
+</html>
